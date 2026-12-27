@@ -198,7 +198,7 @@ jobs:
       # Ставим 0.6.5, меняем настройку, ставим новую поверх: данные целы, база на диске зашифрована и читается после перезапуска.
       # Условия за пользователя не принимаем и к серверу автора не обращаемся.
       - name: Установка поверх 0.6.5
-        if: runner.os == 'Windows'
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.files.outcome == 'success' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
