@@ -216,14 +216,16 @@ jobs:
         run: node --test tests/*.test.mjs
 
       # Из установленной прежней версии ставим новую теми же запросами, что шлёт окно: ключ и настройки должны остаться.
-      - name: Обновление изнутри 0.6.7 и 0.6.6
+      - name: Обновление изнутри 0.6.8, 0.6.7 и 0.6.6
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.files.outcome == 'success' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($from in '0.6.7', '0.6.6') {
+          foreach ($from in '0.6.8', '0.6.7', '0.6.6') {
             $old = Join-Path $env:RUNNER_TEMP "setup-$from.exe"
-            Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$from/Vitrina-Setup.exe" -OutFile $old
+            # до 0.6.8 программа называлась Vitrina
+            $file = if ([version]$from -ge [version]'0.6.8') { 'LeadFlow-Setup.exe' } else { 'Vitrina-Setup.exe' }
+            Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$from/$file" -OutFile $old
             node scripts/verify-update-win.mjs $old "dist/LeadFlow-Setup-${{ steps.files.outputs.version }}.exe"
             if ($LASTEXITCODE) { throw "Проверка перехода с $from не прошла: $LASTEXITCODE" }
           }
