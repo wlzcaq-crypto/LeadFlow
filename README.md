@@ -1,25 +1,27 @@
 <div align="center">
 
-# Витрина
+# LeadFlow
+
+Ранее «Витрина». Файлы и папки программы пока сохраняют прежнее имя Vitrina.
 
 **Находит заведения без сайта, заранее делает им демо-сайт и помогает написать владельцу.**
 
 Поиск по Яндекс Картам и 2ГИС · CRM-воронка · проверка сайтов · генератор демо-сайтов · готовые сообщения · расширение для браузера
 
-[![Скачать для Windows](https://img.shields.io/badge/Скачать_для_Windows-Vitrina--Setup.exe-e8a33d?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-Setup.exe)
-[![Mac на M1–M4](https://img.shields.io/badge/Mac_на_M1–M4-.dmg-e8a33d?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-mac-arm64.dmg)
-[![Mac на Intel](https://img.shields.io/badge/Mac_на_Intel-.dmg-e8a33d?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-mac-x64.dmg)
-[![Linux](https://img.shields.io/badge/Linux-.AppImage-e8a33d?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-linux-x86_64.AppImage)
+[![Скачать для Windows](https://img.shields.io/badge/Скачать_для_Windows-Vitrina--Setup.exe-e8a33d?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-Setup.exe)
+[![Mac на M1–M4](https://img.shields.io/badge/Mac_на_M1–M4-.dmg-e8a33d?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-mac-arm64.dmg)
+[![Mac на Intel](https://img.shields.io/badge/Mac_на_Intel-.dmg-e8a33d?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-mac-x64.dmg)
+[![Linux](https://img.shields.io/badge/Linux-.AppImage-e8a33d?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-linux-x86_64.AppImage)
 
-[![Последняя версия](https://img.shields.io/github/v/release/wlzcaq-crypto/vitrina?label=версия&color=1d1d1f)](https://github.com/wlzcaq-crypto/vitrina/releases/latest)
-[![Сборка](https://img.shields.io/github/actions/workflow/status/wlzcaq-crypto/vitrina/release.yml?label=сборка)](https://github.com/wlzcaq-crypto/vitrina/actions/workflows/release.yml)
+[![Последняя версия](https://img.shields.io/github/v/release/wlzcaq-crypto/leadflow-public?label=версия&color=1d1d1f)](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest)
+[![Сборка](https://img.shields.io/github/actions/workflow/status/wlzcaq-crypto/leadflow-public/release.yml?label=сборка)](https://github.com/wlzcaq-crypto/leadflow-public/actions/workflows/release.yml)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-1d1d1f)
 ![macOS 11+](https://img.shields.io/badge/macOS-11%2B-1d1d1f)
 ![Linux](https://img.shields.io/badge/Linux-x86__64-1d1d1f)
 
 <img src="docs/screens/board.png" alt="Воронка: карточки заведений по статусам" width="900">
 
-Скачивая и устанавливая Витрину, вы принимаете [условия пользования](public/terms.md).
+Скачивая и устанавливая LeadFlow, вы принимаете [условия пользования](public/terms.md).
 
 </div>
 
@@ -27,7 +29,7 @@
 
 ## Зачем это
 
-У тысяч барбершопов, кофеен, салонов и автосервисов есть отличный рейтинг на картах, но нет сайта, или он не открывается на телефоне. Витрина находит такие места, оценивает, насколько они «горячие», собирает по ним готовый демо-сайт и подсказывает, что написать владельцу. Остаётся отправить сообщение и показать результат.
+У тысяч барбершопов, кофеен, салонов и автосервисов есть отличный рейтинг на картах, но нет сайта, или он не открывается на телефоне. LeadFlow находит такие места, оценивает, насколько они «горячие», собирает по ним готовый демо-сайт и подсказывает, что написать владельцу. Остаётся отправить сообщение и показать результат.
 
 ## Что умеет
 
@@ -87,18 +89,18 @@
 ## Установка
 
 ### Windows
-1. Скачайте **[Vitrina-Setup.exe](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-Setup.exe)**.
+1. Скачайте **[Vitrina-Setup.exe](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-Setup.exe)**.
 2. Запустите. Если Windows покажет синее окно «Система Windows защитила ваш компьютер», нажмите **Подробнее → Выполнить в любом случае** (у программы нет платной цифровой подписи).
-3. Установщик поставит Витрину без прав администратора в `%LOCALAPPDATA%\Vitrina` и сделает ярлык на рабочем столе и в «Пуске».
+3. Установщик поставит LeadFlow без прав администратора в `%LOCALAPPDATA%\Vitrina` и сделает ярлык на рабочем столе и в «Пуске».
 
 **Проверка на вирусы.** Установщик версии 0.6.2 проверен на VirusTotal 23.12.2026: из 66 антивирусов 65 ничего не нашли, в том числе Microsoft, Kaspersky, Dr.Web и ESET. Один, Trapmine, поставил автоматическую оценку «подозрительно» (`Suspicious.low.ml.score`). [Открыть отчёт VirusTotal](https://www.virustotal.com/gui/file/2e5d40b9c978af63ee8179adb366c5ad689369d4d194e9a7793dce92bc80c851). Отчёт относится только к файлу этой версии.
 
 Нужен Windows 10 или 11. WebView2 установщик докачает сам, если его нет.
 
-**Данные** (база, ключи, демо-сайты) хранятся в `%LOCALAPPDATA%\Vitrina\data` и при обновлениях не трогаются. Если раньше Витрина запускалась из папки `vitrina` на рабочем столе, при первом запуске её `data\` скопируется сама, оригинал останется на месте.
+**Данные** (база, ключи, демо-сайты) хранятся в `%LOCALAPPDATA%\Vitrina\data` и при обновлениях не трогаются. Если раньше программа запускалась из папки `vitrina` на рабочем столе, при первом запуске её `data\` скопируется сама, оригинал останется на месте.
 
 ### macOS
-1. Скачайте файл под свой Mac: **[Vitrina-mac-arm64.dmg](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-mac-arm64.dmg)** для M1, M2, M3, M4 или **[Vitrina-mac-x64.dmg](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-mac-x64.dmg)** для Mac на Intel (какой у вас, видно в  → «Об этом Mac»: «Чип Apple» или «Процессор Intel»).
+1. Скачайте файл под свой Mac: **[Vitrina-mac-arm64.dmg](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-mac-arm64.dmg)** для M1, M2, M3, M4 или **[Vitrina-mac-x64.dmg](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-mac-x64.dmg)** для Mac на Intel (какой у вас, видно в  → «Об этом Mac»: «Чип Apple» или «Процессор Intel»).
 2. Откройте `.dmg` и перетащите **Vitrina** в папку **Программы**.
 3. Первый запуск. У программы нет платной подписи Apple, поэтому macOS её сначала не пустит:
    - откройте Vitrina двойным кликом, появится окно «Не удалось проверить…» или «Apple не может проверить…», нажмите **Готово** (или **Отмена**);
@@ -114,10 +116,13 @@
 Данные: `~/Library/Application Support/Vitrina`. Обновления ставятся кнопкой в программе, повторно разрешать запуск не нужно.
 
 ### Linux
-- **[Vitrina-linux-x86_64.AppImage](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-linux-x86_64.AppImage)** — работает в любом дистрибутиве: сделайте файл исполняемым (`chmod +x Vitrina-linux-x86_64.AppImage` или «Свойства → Разрешить запуск») и запустите. На Ubuntu 22.04+ может понадобиться `sudo apt install libfuse2`.
-- **[Vitrina-linux-amd64.deb](https://github.com/wlzcaq-crypto/vitrina/releases/latest/download/Vitrina-linux-amd64.deb)** — для Ubuntu, Debian, Mint: `sudo apt install ./Vitrina-linux-amd64.deb`.
+- **[Vitrina-linux-x86_64.AppImage](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-linux-x86_64.AppImage)** — работает в любом дистрибутиве: сделайте файл исполняемым (`chmod +x Vitrina-linux-x86_64.AppImage` или «Свойства → Разрешить запуск») и запустите. На Ubuntu 22.04+ может понадобиться `sudo apt install libfuse2`.
+- **[Vitrina-linux-amd64.deb](https://github.com/wlzcaq-crypto/leadflow-public/releases/latest/download/Vitrina-linux-amd64.deb)** — для Ubuntu, Debian, Mint: `sudo apt install ./Vitrina-linux-amd64.deb`.
 
 Для поиска по картам нужен Google Chrome, Chromium или Microsoft Edge. Данные: `~/.local/share/Vitrina`. Версия AppImage обновляется кнопкой в программе сама, .deb открывает системный установщик.
+
+### Вход
+Для работы нужен ключ доступа или одобрение автора: запрос отправляется с первого экрана программы.
 
 ### Первые настройки
 Всё в разделе **Настройки** программы, все ключи необязательны:
@@ -129,21 +134,21 @@
 | 2ГИС API | поиск через официальный API 2ГИС | [platform.2gis.ru](https://platform.2gis.ru/) |
 | Telegram-бот | уведомления о заявках с демо-сайтов | [@BotFather](https://t.me/BotFather) |
 
-Ключи хранятся только на вашем компьютере.
+Ключи хранятся только на вашем компьютере. На Windows база и ключи зашифрованы и открываются только в вашем профиле Windows.
 
 ## Обновления
 
-Витрина сама проверяет новые версии раз в 6 часов. Когда выходит обновление, внизу боковой панели появляется плашка **«Вышла версия X»**:
+LeadFlow сама проверяет новые версии раз в 6 часов. Когда выходит обновление, внизу боковой панели появляется плашка **«Вышла версия X»**:
 
-**Скачать обновление** → **Установить и перезапустить**. Программа закроется, тихо обновится и откроется снова (Windows, macOS, Linux AppImage; для .deb откроется системный установщик). Проверить вручную: нажмите на строку «Версия …» под плашкой.
+**Скачать обновление** → **Установить и перезапустить**. Программа закроется, тихо обновится и откроется снова (Windows, macOS, Linux AppImage; для .deb откроется системный установщик). Когда новая версия проверена и подходит вашему компьютеру, для продолжения работы её нужно поставить. Проверить вручную: нажмите на строку «Версия …» под плашкой.
 
-Все версии и что в них нового: [Releases](https://github.com/wlzcaq-crypto/vitrina/releases).
+Все версии и что в них нового: [Releases](https://github.com/wlzcaq-crypto/leadflow-public/releases).
 
 ---
 
 ## Условия пользования
 
-Витрина бесплатная и даётся «как есть». Всё, что вы делаете с её помощью (рассылка, работа с контактами, публикация сайтов, договоры), вы делаете от своего имени и на свой риск. Автор не отвечает за работу программы и последствия её использования, насколько это разрешает закон.
+Программа бесплатная и даётся «как есть». Всё, что вы делаете с её помощью (рассылка, работа с контактами, публикация сайтов, договоры), вы делаете от своего имени и на свой риск. Автор не отвечает за работу программы и последствия её использования, насколько это разрешает закон.
 
 Полный текст: **[Условия пользования](public/terms.md)**. Что программа сообщает автору: [согласие на передачу сведений об установке](public/privacy.md). Программа показывает условия при первом запуске и после каждого обновления и просит подтвердить согласие.
 

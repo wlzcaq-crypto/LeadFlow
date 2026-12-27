@@ -207,7 +207,7 @@ jobs:
           $exe = Join-Path $dir 'Vitrina.exe'
           $db = Join-Path $dir 'data\db.json'
           $old = Join-Path $env:RUNNER_TEMP 'setup-065.exe'
-          Invoke-WebRequest "https://github.com/wlzcaq-crypto/vitrina-public/releases/download/v0.6.5/Vitrina-Setup.exe" -OutFile $old
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.6.5/Vitrina-Setup.exe" -OutFile $old
           function Install($file) { $p = Start-Process $file -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { throw "Ошибка установки $($p.ExitCode)" } }
           function Wait-Http($url, $code) {
             for ($i = 0; $i -lt 100; $i++) {
