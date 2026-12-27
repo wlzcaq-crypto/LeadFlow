@@ -1,10 +1,10 @@
-# Сборка Витрины для Windows, macOS и Linux. Кода программы здесь нет: он в закрытом репозитории vitrina-code,
+# Сборка LeadFlow для Windows, macOS и Linux. Кода программы здесь нет: он в закрытом репозитории vitrina-code,
 # сборка берёт его оттуда по токену CODE_TOKEN (секрет этого репозитория, только чтение кода).
 # - Ручной запуск (Actions → «Сборка» → Run workflow) с номером версии: собираем и создаём релиз vX.Y.Z,
 #   описание берём из RELEASE_NOTES.md закрытого репозитория, условия пользования обновляем здесь.
 # - Без номера версии: только проверка, что всё собирается. Файлы никуда не выкладываются.
 # У каждого файла две копии: с номером версии и с постоянным именем для ссылок releases/latest/download/<имя>.
-# Релиз выходит, если собралась Windows-версия; не собравшиеся Mac/Linux просто не попадут в него.
+# Релиз выходит только после успешной сборки всех платформ из закрытой основной ветки.
 name: Сборка
 
 on:
@@ -30,6 +30,7 @@ concurrency:
 jobs:
   # один и тот же коммит для всех систем, даже если main за время сборки сдвинется
   code:
+    if: inputs.version == '' || (inputs.ref == 'main' && github.ref == 'refs/heads/main')
     name: Код
     runs-on: ubuntu-latest
     outputs:
@@ -100,7 +101,10 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           V="${INPUT_VERSION#v}"
-          if [ -n "$V" ]; then node build/version.mjs "$V"; echo "tag=v$V" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$V" ]; then
+            test "$V" = "$(node -p "require('./package.json').version")" || { echo "Версия не совпала с исходниками"; exit 1; }
+            echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Зависимости
         shell: bash
@@ -159,12 +163,12 @@ jobs:
           PID=$!
           # первый запуск нового файла на Mac долго проверяет система: ждём до 3 минут
           for i in $(seq 1 180); do
-            curl -fs http://127.0.0.1:4399/api/state > /dev/null && break
+            curl -fs http://127.0.0.1:4399/api/access > /dev/null && break
             kill -0 $PID 2>/dev/null || break
             sleep 1
           done
           echo "прошло ~$i с"
-          if ! curl -fs http://127.0.0.1:4399/api/state | head -c 200; then
+          if ! curl -fs http://127.0.0.1:4399/api/access > /dev/null; then
             set +e
             kill -0 $PID 2>/dev/null && echo "процесс жив, но не отвечает" || { wait $PID; echo "сервер завершился с кодом $?"; }
             echo "Вывод:"; cat "$D/out.txt"; cat "$D/vitrina.log"
@@ -186,6 +190,63 @@ jobs:
           if [ -f desktop/src-tauri/server/vitrina.cjs ]; then ARGS=(desktop/src-tauri/server/vitrina.cjs); fi
           node scripts/verify-voice.mjs "$SRV" "${ARGS[@]}"
 
+      - name: Тесты на Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: node --test tests/*.test.mjs
+
+      # Ставим 0.6.5, меняем настройку, ставим новую поверх: данные целы, база на диске зашифрована и читается после перезапуска.
+      # Условия за пользователя не принимаем и к серверу автора не обращаемся.
+      - name: Установка поверх 0.6.5
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.files.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $V = '${{ steps.files.outputs.version }}'
+          $dir = Join-Path $env:LOCALAPPDATA 'Vitrina'
+          $exe = Join-Path $dir 'Vitrina.exe'
+          $db = Join-Path $dir 'data\db.json'
+          $old = Join-Path $env:RUNNER_TEMP 'setup-065.exe'
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.6.5/Vitrina-Setup.exe" -OutFile $old
+          function Install($file) { $p = Start-Process $file -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { throw "Ошибка установки $($p.ExitCode)" } }
+          function Wait-Http($url, $code) {
+            for ($i = 0; $i -lt 100; $i++) {
+              try { $r = Invoke-WebRequest $url -TimeoutSec 5 -SkipHttpErrorCheck; if ($r.StatusCode -eq $code) { return $r } } catch {}
+              Start-Sleep 1
+            }
+            Get-Content (Join-Path $dir 'data\vitrina.log') -Tail 30 -ErrorAction SilentlyContinue
+            throw "Нет ответа $code от $url"
+          }
+          function Close-App {
+            Get-Process Vitrina -ErrorAction SilentlyContinue | Stop-Process -Force
+            for ($i = 0; $i -lt 30 -and (Get-Process vitrina-server -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+            Get-Process vitrina-server -ErrorAction SilentlyContinue | Stop-Process -Force
+          }
+          $base = 'http://127.0.0.1:4173'
+          Install $old
+          Start-Process $exe
+          $null = Wait-Http "$base/api/update" 200
+          $null = Invoke-RestMethod "$base/api/settings" -Method Put -ContentType 'application/json' -Body '{"senderName":"fixture-065"}'
+          Start-Sleep 2
+          Close-App
+
+          Install (Resolve-Path "dist/Vitrina-Setup-$V.exe").Path
+          Start-Process $exe
+          $r = Wait-Http "$base/api/access" 403
+          if ("$($r.Headers['x-leadflow'])" -ne 'window') { throw 'Ответила не новая версия' }
+          Start-Sleep 5
+          Close-App
+          if (-not (Get-Content $db -Raw).StartsWith('LeadFlow/v1:')) { throw 'База на диске не зашифрована' }
+
+          # та же база после перезапуска, сервер без окна
+          $srv = Start-Process (Join-Path $dir 'vitrina-server.exe') -ArgumentList '--no-window', '--port=4399' -PassThru
+          $a = (Wait-Http 'http://127.0.0.1:4399/api/access' 200).Content | ConvertFrom-Json
+          if ($a.version -ne $V -or $a.why -ne 'terms' -or !$a.blocked) { throw "Нет экрана согласия: $($a.why)" }
+          $null = Wait-Http 'http://127.0.0.1:4399/api/state' 423
+          if ((Invoke-RestMethod 'http://127.0.0.1:4399/api/backup').settings.senderName -ne 'fixture-065') { throw 'Настройка не сохранилась' }
+          Stop-Process -Id $srv.Id -Force
+          "0.6.5 -> ${V}: настройка на месте, база зашифрована и читается, до согласия вход закрыт."
+
       # невышедшую версию не выкладываем: артефакты открытого репозитория видны всем
       - uses: actions/upload-artifact@v4
         if: inputs.version != ''
@@ -197,8 +258,8 @@ jobs:
   release:
     name: Релиз
     needs: [code, build]
-    # Windows обязателен (на нём пользователи и автообновление); остальные — что успело собраться
-    if: ${{ !cancelled() && needs.code.result == 'success' && inputs.version != '' }}
+    # При любом сбое не менять последнюю версию.
+    if: ${{ success() && needs.code.result == 'success' && needs.build.result == 'success' && inputs.version != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -229,7 +290,11 @@ jobs:
           V="${INPUT_VERSION#v}"
           TAG="v$V"
           ls -la dist
-          if ! ls dist/Vitrina-Setup*.exe > /dev/null 2>&1; then echo "Windows-версия не собралась, релиз не выпускаю"; exit 1; fi
+          for file in Vitrina-Setup.exe Vitrina-mac-arm64.dmg Vitrina-mac-x64.dmg Vitrina-linux-x86_64.AppImage Vitrina-linux-amd64.deb; do
+            test -s "dist/$file"
+            cmp "dist/$file" "dist/${file%.*}-$V.${file##*.}"
+          done
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Эта версия уже выпущена"; exit 1; fi
           # условия и согласие программа и релизы показывают отсюда: они должны совпадать с теми, что внутри версии
           cp code/public/terms.md code/public/privacy.md pub/public/
           cd pub
@@ -240,10 +305,6 @@ jobs:
           SHA=$(git rev-parse HEAD)
           cd ..
           cp code/RELEASE_NOTES.md notes.md
-          printf '\n---\n\n**Условия пользования.** Скачивая и устанавливая Витрину, вы принимаете [условия пользования](https://github.com/%s/blob/%s/public/terms.md). Программа даётся «как есть», автор не отвечает за её работу и последствия использования, насколько это разрешает закон.\n' "$GITHUB_REPOSITORY" "$SHA" >> notes.md
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
-              --title "Витрина $V" --notes-file notes.md --latest
-          fi
+          printf '\n---\n\n**Условия пользования.** Скачивая и устанавливая LeadFlow, вы принимаете [условия пользования](https://github.com/%s/blob/%s/public/terms.md). Программа даётся «как есть», автор не отвечает за её работу и последствия использования, насколько это разрешает закон.\n' "$GITHUB_REPOSITORY" "$SHA" >> notes.md
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+              --title "LeadFlow $V" --notes-file notes.md --latest
