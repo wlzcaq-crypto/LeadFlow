@@ -45,6 +45,26 @@ jobs:
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+  # секрет подходит к печатям в коде: узнаём сразу, а не после часа сборки
+  seal:
+    name: Печать подходит
+    needs: code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: wlzcaq-crypto/vitrina-code
+          ref: ${{ needs.code.outputs.sha }}
+          token: ${{ secrets.CODE_TOKEN }}
+          persist-credentials: false
+      - env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+          UPDATE_KEY_OLD: ${{ secrets.UPDATE_KEY_OLD }}
+        run: |
+          mkdir "$RUNNER_TEMP/try"
+          echo проверка > "$RUNNER_TEMP/try/проба.txt"
+          node scripts/sign-release.mjs "$RUNNER_TEMP/try"
+
   build:
     name: ${{ matrix.name }}
     needs: code
@@ -257,9 +277,9 @@ jobs:
 
   release:
     name: Релиз
-    needs: [code, build]
+    needs: [code, seal, build]
     # При любом сбое не менять последнюю версию.
-    if: ${{ success() && needs.code.result == 'success' && needs.build.result == 'success' && inputs.version != '' }}
+    if: ${{ success() && needs.code.result == 'success' && needs.seal.result == 'success' && needs.build.result == 'success' && inputs.version != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -286,6 +306,7 @@ jobs:
       - name: Печать автора
         env:
           UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+          UPDATE_KEY_OLD: ${{ secrets.UPDATE_KEY_OLD }}
         run: node code/scripts/sign-release.mjs dist
 
       - name: Релиз на GitHub
