@@ -282,6 +282,12 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # закрытую часть печати видит только этот шаг; без неё или с чужой выпуск не выходит
+      - name: Печать автора
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+        run: node code/scripts/sign-release.mjs dist
+
       - name: Релиз на GitHub
         env:
           GH_TOKEN: ${{ github.token }}
