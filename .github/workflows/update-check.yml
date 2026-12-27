@@ -69,13 +69,13 @@ jobs:
           Get-Content (Join-Path $dir 'data\updates\install.log') -Encoding utf8 -ErrorAction SilentlyContinue
           if (-not $new) { throw "Версия $to не открылась после установки" }
           Start-Sleep 5
-          Get-Process Vitrina -ErrorAction SilentlyContinue | Stop-Process -Force
-          for ($i = 0; $i -lt 30 -and (Get-Process vitrina-server -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
-          Get-Process vitrina-server -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-Process LeadFlow, Vitrina -ErrorAction SilentlyContinue | Stop-Process -Force
+          for ($i = 0; $i -lt 30 -and (Get-Process leadflow-server, vitrina-server -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          Get-Process leadflow-server, vitrina-server -ErrorAction SilentlyContinue | Stop-Process -Force
           if (-not (Get-Content (Join-Path $dir 'data\db.json') -Raw).StartsWith('LeadFlow/v1:')) { throw 'База на диске не зашифрована' }
 
           # та же база после перезапуска, сервер без окна
-          $srv = Start-Process (Join-Path $dir 'vitrina-server.exe') -ArgumentList '--no-window', '--port=4399' -PassThru
+          $srv = Start-Process (Join-Path $dir 'leadflow-server.exe') -ArgumentList '--no-window', '--port=4399' -PassThru
           $access = $null
           for ($i = 0; $i -lt 60 -and -not $access; $i++) { try { $access = Invoke-RestMethod 'http://127.0.0.1:4399/api/access' -TimeoutSec 5 } catch { Start-Sleep 1 } }
           if ($access.version -ne $to) { throw "После обновления версия '$($access.version)', ждали $to" }

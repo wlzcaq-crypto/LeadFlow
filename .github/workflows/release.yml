@@ -146,12 +146,12 @@ jobs:
           mkdir -p dist
           two() { cp "$1" "dist/$2-$V.$3"; cp "$1" "dist/$2.$3"; }
           case "$KEY" in
-            windows)   two "$(ls $B/nsis/*.exe | head -1)" Vitrina-Setup exe ;;
-            mac-arm64) two "$(ls $B/dmg/*.dmg | head -1)" Vitrina-mac-arm64 dmg ;;
-            mac-x64)   two "$(ls $B/dmg/*.dmg | head -1)" Vitrina-mac-x64 dmg ;;
+            windows)   two "$(ls $B/nsis/*.exe | head -1)" LeadFlow-Setup exe ;;
+            mac-arm64) two "$(ls $B/dmg/*.dmg | head -1)" LeadFlow-mac-arm64 dmg ;;
+            mac-x64)   two "$(ls $B/dmg/*.dmg | head -1)" LeadFlow-mac-x64 dmg ;;
             linux)
-              two "$(ls $B/appimage/*.AppImage | head -1)" Vitrina-linux-x86_64 AppImage
-              two "$(ls $B/deb/*.deb | head -1)" Vitrina-linux-amd64 deb ;;
+              two "$(ls $B/appimage/*.AppImage | head -1)" LeadFlow-linux-x86_64 AppImage
+              two "$(ls $B/deb/*.deb | head -1)" LeadFlow-linux-amd64 deb ;;
           esac
           ls -la dist
           echo "version=$V" >> "$GITHUB_OUTPUT"
@@ -161,18 +161,18 @@ jobs:
         shell: bash
         run: |
           # сервер (Node SEA) должен запускаться и отвечать: strip или подпись могли его сломать
-          SRV=$(ls target/release/vitrina-server* 2>/dev/null | head -1)
-          [ -n "$SRV" ] || SRV=$(ls desktop/src-tauri/binaries/vitrina-server-* | head -1)
+          SRV=$(ls target/release/leadflow-server* 2>/dev/null | head -1)
+          [ -n "$SRV" ] || SRV=$(ls desktop/src-tauri/binaries/leadflow-server-* | head -1)
           ARGS=()
           if [ "$RUNNER_OS" = macOS ]; then
             # проверяем ровно то, что лежит в готовом .dmg (Tauri удаляет промежуточный .app)
             MNT=$(mktemp -d)
             hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$(ls dist/*.dmg | head -1)" > /dev/null
-            APPB="$MNT/Vitrina.app"
+            APPB="$MNT/LeadFlow.app"
             ls "$APPB/Contents/MacOS" "$APPB/Contents/Resources" || true
-            SRV="$APPB/Contents/MacOS/vitrina-server"
+            SRV="$APPB/Contents/MacOS/leadflow-server"
             RES="$APPB/Contents/Resources/server"
-            if [ -f "$RES/vitrina.cjs" ]; then ARGS=("$RES/vitrina.cjs"); export VITRINA_APP_DIR="$RES" VITRINA_PACKAGED=1; echo "сервер без SEA: node + vitrina.cjs"; fi
+            if [ -f "$RES/leadflow.cjs" ]; then ARGS=("$RES/leadflow.cjs"); export VITRINA_APP_DIR="$RES" VITRINA_PACKAGED=1; echo "сервер без SEA: node + leadflow.cjs"; fi
           fi
           file "$SRV" || true
           if [ "$RUNNER_OS" = macOS ]; then
@@ -191,8 +191,8 @@ jobs:
           if ! curl -fs http://127.0.0.1:4399/api/access > /dev/null; then
             set +e
             kill -0 $PID 2>/dev/null && echo "процесс жив, но не отвечает" || { wait $PID; echo "сервер завершился с кодом $?"; }
-            echo "Вывод:"; cat "$D/out.txt"; cat "$D/vitrina.log"
-            if [ "$RUNNER_OS" = macOS ]; then log show --last 5m --predicate 'eventMessage CONTAINS "vitrina-server"' 2>/dev/null | tail -20; fi
+            echo "Вывод:"; cat "$D/out.txt"; cat "$D/leadflow.log"
+            if [ "$RUNNER_OS" = macOS ]; then log show --last 5m --predicate 'eventMessage CONTAINS "leadflow-server"' 2>/dev/null | tail -20; fi
             exit 1
           fi
           echo
@@ -205,9 +205,9 @@ jobs:
         if: inputs.version == ''
         shell: bash
         run: |
-          SRV=$(ls desktop/src-tauri/binaries/vitrina-server-* | head -1)
+          SRV=$(ls desktop/src-tauri/binaries/leadflow-server-* | head -1)
           ARGS=()
-          if [ -f desktop/src-tauri/server/vitrina.cjs ]; then ARGS=(desktop/src-tauri/server/vitrina.cjs); fi
+          if [ -f desktop/src-tauri/server/leadflow.cjs ]; then ARGS=(desktop/src-tauri/server/leadflow.cjs); fi
           node scripts/verify-voice.mjs "$SRV" "${ARGS[@]}"
 
       - name: Тесты на Windows
@@ -224,7 +224,7 @@ jobs:
           foreach ($from in '0.6.7', '0.6.6') {
             $old = Join-Path $env:RUNNER_TEMP "setup-$from.exe"
             Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$from/Vitrina-Setup.exe" -OutFile $old
-            node scripts/verify-update-win.mjs $old "dist/Vitrina-Setup-${{ steps.files.outputs.version }}.exe"
+            node scripts/verify-update-win.mjs $old "dist/LeadFlow-Setup-${{ steps.files.outputs.version }}.exe"
             if ($LASTEXITCODE) { throw "Проверка перехода с $from не прошла: $LASTEXITCODE" }
           }
 
@@ -232,7 +232,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: inputs.version != ''
         with:
-          name: Vitrina-${{ matrix.key }}-${{ steps.files.outputs.version }}
+          name: LeadFlow-${{ matrix.key }}-${{ steps.files.outputs.version }}
           path: dist/*
           retention-days: 1
 
@@ -278,7 +278,7 @@ jobs:
           V="${INPUT_VERSION#v}"
           TAG="v$V"
           ls -la dist
-          for file in Vitrina-Setup.exe Vitrina-mac-arm64.dmg Vitrina-mac-x64.dmg Vitrina-linux-x86_64.AppImage Vitrina-linux-amd64.deb; do
+          for file in LeadFlow-Setup.exe LeadFlow-mac-arm64.dmg LeadFlow-mac-x64.dmg LeadFlow-linux-x86_64.AppImage LeadFlow-linux-amd64.deb; do
             test -s "dist/$file"
             cmp "dist/$file" "dist/${file%.*}-$V.${file##*.}"
           done
@@ -288,8 +288,10 @@ jobs:
           cd pub
           git config user.name wlzcaq-crypto
           git config user.email 243831522+wlzcaq-crypto@users.noreply.github.com
+          # страница каталога с новыми ссылками готовится заранее и встаёт вместе с выпуском: до него этих файлов ещё нет
+          if [ -f docs/README-next.md ]; then git mv -f docs/README-next.md README.md; fi
           git add public/terms.md public/privacy.md
-          if ! git diff --cached --quiet; then git commit -m "Условия пользования для версии $V" && git push origin HEAD:main; fi
+          if ! git diff --cached --quiet; then git commit -m "Условия и описание для версии $V" && git push origin HEAD:main; fi
           SHA=$(git rev-parse HEAD)
           cd ..
           cp code/RELEASE_NOTES.md notes.md
