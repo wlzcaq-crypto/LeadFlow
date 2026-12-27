@@ -45,6 +45,26 @@ jobs:
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+  # секрет подходит к печатям в коде: узнаём сразу, а не после часа сборки
+  seal:
+    name: Печать подходит
+    needs: code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: wlzcaq-crypto/vitrina-code
+          ref: ${{ needs.code.outputs.sha }}
+          token: ${{ secrets.CODE_TOKEN }}
+          persist-credentials: false
+      - env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+          UPDATE_KEY_OLD: ${{ secrets.UPDATE_KEY_OLD }}
+        run: |
+          mkdir "$RUNNER_TEMP/try"
+          echo проверка > "$RUNNER_TEMP/try/проба.txt"
+          node scripts/sign-release.mjs "$RUNNER_TEMP/try"
+
   build:
     name: ${{ matrix.name }}
     needs: code
@@ -126,12 +146,12 @@ jobs:
           mkdir -p dist
           two() { cp "$1" "dist/$2-$V.$3"; cp "$1" "dist/$2.$3"; }
           case "$KEY" in
-            windows)   two "$(ls $B/nsis/*.exe | head -1)" Vitrina-Setup exe ;;
-            mac-arm64) two "$(ls $B/dmg/*.dmg | head -1)" Vitrina-mac-arm64 dmg ;;
-            mac-x64)   two "$(ls $B/dmg/*.dmg | head -1)" Vitrina-mac-x64 dmg ;;
+            windows)   two "$(ls $B/nsis/*.exe | head -1)" LeadFlow-Setup exe ;;
+            mac-arm64) two "$(ls $B/dmg/*.dmg | head -1)" LeadFlow-mac-arm64 dmg ;;
+            mac-x64)   two "$(ls $B/dmg/*.dmg | head -1)" LeadFlow-mac-x64 dmg ;;
             linux)
-              two "$(ls $B/appimage/*.AppImage | head -1)" Vitrina-linux-x86_64 AppImage
-              two "$(ls $B/deb/*.deb | head -1)" Vitrina-linux-amd64 deb ;;
+              two "$(ls $B/appimage/*.AppImage | head -1)" LeadFlow-linux-x86_64 AppImage
+              two "$(ls $B/deb/*.deb | head -1)" LeadFlow-linux-amd64 deb ;;
           esac
           ls -la dist
           echo "version=$V" >> "$GITHUB_OUTPUT"
@@ -141,18 +161,18 @@ jobs:
         shell: bash
         run: |
           # сервер (Node SEA) должен запускаться и отвечать: strip или подпись могли его сломать
-          SRV=$(ls target/release/vitrina-server* 2>/dev/null | head -1)
-          [ -n "$SRV" ] || SRV=$(ls desktop/src-tauri/binaries/vitrina-server-* | head -1)
+          SRV=$(ls target/release/leadflow-server* 2>/dev/null | head -1)
+          [ -n "$SRV" ] || SRV=$(ls desktop/src-tauri/binaries/leadflow-server-* | head -1)
           ARGS=()
           if [ "$RUNNER_OS" = macOS ]; then
             # проверяем ровно то, что лежит в готовом .dmg (Tauri удаляет промежуточный .app)
             MNT=$(mktemp -d)
             hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$(ls dist/*.dmg | head -1)" > /dev/null
-            APPB="$MNT/Vitrina.app"
+            APPB="$MNT/LeadFlow.app"
             ls "$APPB/Contents/MacOS" "$APPB/Contents/Resources" || true
-            SRV="$APPB/Contents/MacOS/vitrina-server"
+            SRV="$APPB/Contents/MacOS/leadflow-server"
             RES="$APPB/Contents/Resources/server"
-            if [ -f "$RES/vitrina.cjs" ]; then ARGS=("$RES/vitrina.cjs"); export VITRINA_APP_DIR="$RES" VITRINA_PACKAGED=1; echo "сервер без SEA: node + vitrina.cjs"; fi
+            if [ -f "$RES/leadflow.cjs" ]; then ARGS=("$RES/leadflow.cjs"); export VITRINA_APP_DIR="$RES" VITRINA_PACKAGED=1; echo "сервер без SEA: node + leadflow.cjs"; fi
           fi
           file "$SRV" || true
           if [ "$RUNNER_OS" = macOS ]; then
@@ -171,8 +191,8 @@ jobs:
           if ! curl -fs http://127.0.0.1:4399/api/access > /dev/null; then
             set +e
             kill -0 $PID 2>/dev/null && echo "процесс жив, но не отвечает" || { wait $PID; echo "сервер завершился с кодом $?"; }
-            echo "Вывод:"; cat "$D/out.txt"; cat "$D/vitrina.log"
-            if [ "$RUNNER_OS" = macOS ]; then log show --last 5m --predicate 'eventMessage CONTAINS "vitrina-server"' 2>/dev/null | tail -20; fi
+            echo "Вывод:"; cat "$D/out.txt"; cat "$D/leadflow.log"
+            if [ "$RUNNER_OS" = macOS ]; then log show --last 5m --predicate 'eventMessage CONTAINS "leadflow-server"' 2>/dev/null | tail -20; fi
             exit 1
           fi
           echo
@@ -185,9 +205,9 @@ jobs:
         if: inputs.version == ''
         shell: bash
         run: |
-          SRV=$(ls desktop/src-tauri/binaries/vitrina-server-* | head -1)
+          SRV=$(ls desktop/src-tauri/binaries/leadflow-server-* | head -1)
           ARGS=()
-          if [ -f desktop/src-tauri/server/vitrina.cjs ]; then ARGS=(desktop/src-tauri/server/vitrina.cjs); fi
+          if [ -f desktop/src-tauri/server/leadflow.cjs ]; then ARGS=(desktop/src-tauri/server/leadflow.cjs); fi
           node scripts/verify-voice.mjs "$SRV" "${ARGS[@]}"
 
       - name: Тесты на Windows
@@ -195,82 +215,32 @@ jobs:
         shell: bash
         run: node --test tests/*.test.mjs
 
-      # Ставим 0.6.5, меняем настройку, ставим новую поверх: данные целы, база на диске зашифрована и читается после перезапуска.
-      # Условия за пользователя не принимаем и к серверу автора не обращаемся.
-      - name: Установка поверх 0.6.5
+      # Из установленной прежней версии ставим новую теми же запросами, что шлёт окно: ключ и настройки должны остаться.
+      - name: Обновление изнутри 0.6.7 и 0.6.6
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.files.outcome == 'success' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $V = '${{ steps.files.outputs.version }}'
-          $dir = Join-Path $env:LOCALAPPDATA 'Vitrina'
-          $exe = Join-Path $dir 'Vitrina.exe'
-          $db = Join-Path $dir 'data\db.json'
-          $old = Join-Path $env:RUNNER_TEMP 'setup-065.exe'
-          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.6.5/Vitrina-Setup.exe" -OutFile $old
-          function Install($file) { $p = Start-Process $file -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { throw "Ошибка установки $($p.ExitCode)" } }
-          function Wait-Http($url, $code) {
-            for ($i = 0; $i -lt 100; $i++) {
-              try { $r = Invoke-WebRequest $url -TimeoutSec 5 -SkipHttpErrorCheck; if ($r.StatusCode -eq $code) { return $r } } catch {}
-              Start-Sleep 1
-            }
-            Get-Content (Join-Path $dir 'data\vitrina.log') -Tail 30 -ErrorAction SilentlyContinue
-            throw "Нет ответа $code от $url"
+          foreach ($from in '0.6.7', '0.6.6') {
+            $old = Join-Path $env:RUNNER_TEMP "setup-$from.exe"
+            Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$from/Vitrina-Setup.exe" -OutFile $old
+            node scripts/verify-update-win.mjs $old "dist/LeadFlow-Setup-${{ steps.files.outputs.version }}.exe"
+            if ($LASTEXITCODE) { throw "Проверка перехода с $from не прошла: $LASTEXITCODE" }
           }
-          function Close-App {
-            Get-Process Vitrina -ErrorAction SilentlyContinue | Stop-Process -Force
-            for ($i = 0; $i -lt 30 -and (Get-Process vitrina-server -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
-            Get-Process vitrina-server -ErrorAction SilentlyContinue | Stop-Process -Force
-          }
-          $base = 'http://127.0.0.1:4173'
-          Install $old
-          Start-Process $exe
-          $null = Wait-Http "$base/api/update" 200
-          $null = Invoke-RestMethod "$base/api/settings" -Method Put -ContentType 'application/json' -Body '{"senderName":"fixture-065"}'
-          Start-Sleep 2
-          Close-App
-
-          Install (Resolve-Path "dist/Vitrina-Setup-$V.exe").Path
-          Start-Process $exe
-          $r = Wait-Http "$base/api/access" 403
-          if ("$($r.Headers['x-leadflow'])" -ne 'window') { throw 'Ответила не новая версия' }
-          Start-Sleep 5
-          Close-App
-          if (-not (Get-Content $db -Raw).StartsWith('LeadFlow/v1:')) { throw 'База на диске не зашифрована' }
-
-          # та же база после перезапуска, сервер без окна
-          $srv = Start-Process (Join-Path $dir 'vitrina-server.exe') -ArgumentList '--no-window', '--port=4399' -PassThru
-          $a = (Wait-Http 'http://127.0.0.1:4399/api/access' 200).Content | ConvertFrom-Json
-          if ($a.version -ne $V -or $a.why -ne 'terms' -or !$a.blocked) { throw "Нет экрана согласия: $($a.why)" }
-          $null = Wait-Http 'http://127.0.0.1:4399/api/state' 423
-          if ((Invoke-RestMethod 'http://127.0.0.1:4399/api/backup').settings.senderName -ne 'fixture-065') { throw 'Настройка не сохранилась' }
-          Stop-Process -Id $srv.Id -Force
-          "0.6.5 -> ${V}: настройка на месте, база зашифрована и читается, до согласия вход закрыт."
-
-      # Из установленной 0.6.6 ставим новую теми же запросами, что шлёт окно: ключ и настройки должны остаться.
-      - name: Обновление изнутри 0.6.6
-        if: ${{ !cancelled() && runner.os == 'Windows' && steps.files.outcome == 'success' }}
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $old = Join-Path $env:RUNNER_TEMP 'setup-066.exe'
-          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.6.6/Vitrina-Setup.exe" -OutFile $old
-          node scripts/verify-update-win.mjs $old "dist/Vitrina-Setup-${{ steps.files.outputs.version }}.exe"
-          if ($LASTEXITCODE) { throw "Проверка не прошла: $LASTEXITCODE" }
 
       # невышедшую версию не выкладываем: артефакты открытого репозитория видны всем
       - uses: actions/upload-artifact@v4
         if: inputs.version != ''
         with:
-          name: Vitrina-${{ matrix.key }}-${{ steps.files.outputs.version }}
+          name: LeadFlow-${{ matrix.key }}-${{ steps.files.outputs.version }}
           path: dist/*
           retention-days: 1
 
   release:
     name: Релиз
-    needs: [code, build]
+    needs: [code, seal, build]
     # При любом сбое не менять последнюю версию.
-    if: ${{ success() && needs.code.result == 'success' && needs.build.result == 'success' && inputs.version != '' }}
+    if: ${{ success() && needs.code.result == 'success' && needs.seal.result == 'success' && needs.build.result == 'success' && inputs.version != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -293,6 +263,13 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # закрытую часть печати видит только этот шаг; без неё или с чужой выпуск не выходит
+      - name: Печать автора
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+          UPDATE_KEY_OLD: ${{ secrets.UPDATE_KEY_OLD }}
+        run: node code/scripts/sign-release.mjs dist
+
       - name: Релиз на GitHub
         env:
           GH_TOKEN: ${{ github.token }}
@@ -301,7 +278,7 @@ jobs:
           V="${INPUT_VERSION#v}"
           TAG="v$V"
           ls -la dist
-          for file in Vitrina-Setup.exe Vitrina-mac-arm64.dmg Vitrina-mac-x64.dmg Vitrina-linux-x86_64.AppImage Vitrina-linux-amd64.deb; do
+          for file in LeadFlow-Setup.exe LeadFlow-mac-arm64.dmg LeadFlow-mac-x64.dmg LeadFlow-linux-x86_64.AppImage LeadFlow-linux-amd64.deb; do
             test -s "dist/$file"
             cmp "dist/$file" "dist/${file%.*}-$V.${file##*.}"
           done
@@ -311,8 +288,10 @@ jobs:
           cd pub
           git config user.name wlzcaq-crypto
           git config user.email 243831522+wlzcaq-crypto@users.noreply.github.com
+          # страница каталога с новыми ссылками готовится заранее и встаёт вместе с выпуском: до него этих файлов ещё нет
+          if [ -f docs/README-next.md ]; then git mv -f docs/README-next.md README.md; fi
           git add public/terms.md public/privacy.md
-          if ! git diff --cached --quiet; then git commit -m "Условия пользования для версии $V" && git push origin HEAD:main; fi
+          if ! git diff --cached --quiet; then git commit -m "Условия и описание для версии $V" && git push origin HEAD:main; fi
           SHA=$(git rev-parse HEAD)
           cd ..
           cp code/RELEASE_NOTES.md notes.md
