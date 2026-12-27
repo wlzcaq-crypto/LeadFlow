@@ -1,10 +1,10 @@
-# Сборка Витрины для Windows, macOS и Linux. Кода программы здесь нет: он в закрытом репозитории vitrina-code,
+# Сборка LeadFlow для Windows, macOS и Linux. Кода программы здесь нет: он в закрытом репозитории vitrina-code,
 # сборка берёт его оттуда по токену CODE_TOKEN (секрет этого репозитория, только чтение кода).
 # - Ручной запуск (Actions → «Сборка» → Run workflow) с номером версии: собираем и создаём релиз vX.Y.Z,
 #   описание берём из RELEASE_NOTES.md закрытого репозитория, условия пользования обновляем здесь.
 # - Без номера версии: только проверка, что всё собирается. Файлы никуда не выкладываются.
 # У каждого файла две копии: с номером версии и с постоянным именем для ссылок releases/latest/download/<имя>.
-# Релиз выходит, если собралась Windows-версия; не собравшиеся Mac/Linux просто не попадут в него.
+# Релиз выходит только после успешной сборки всех платформ из закрытой основной ветки.
 name: Сборка
 
 on:
@@ -30,6 +30,7 @@ concurrency:
 jobs:
   # один и тот же коммит для всех систем, даже если main за время сборки сдвинется
   code:
+    if: inputs.version == '' || (inputs.ref == 'main' && github.ref == 'refs/heads/main')
     name: Код
     runs-on: ubuntu-latest
     outputs:
@@ -100,7 +101,10 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           V="${INPUT_VERSION#v}"
-          if [ -n "$V" ]; then node build/version.mjs "$V"; echo "tag=v$V" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$V" ]; then
+            test "$V" = "$(node -p "require('./package.json').version")" || { echo "Версия не совпала с исходниками"; exit 1; }
+            echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Зависимости
         shell: bash
@@ -159,12 +163,12 @@ jobs:
           PID=$!
           # первый запуск нового файла на Mac долго проверяет система: ждём до 3 минут
           for i in $(seq 1 180); do
-            curl -fs http://127.0.0.1:4399/api/state > /dev/null && break
+            curl -fs http://127.0.0.1:4399/api/access > /dev/null && break
             kill -0 $PID 2>/dev/null || break
             sleep 1
           done
           echo "прошло ~$i с"
-          if ! curl -fs http://127.0.0.1:4399/api/state | head -c 200; then
+          if ! curl -fs http://127.0.0.1:4399/api/access > /dev/null; then
             set +e
             kill -0 $PID 2>/dev/null && echo "процесс жив, но не отвечает" || { wait $PID; echo "сервер завершился с кодом $?"; }
             echo "Вывод:"; cat "$D/out.txt"; cat "$D/vitrina.log"
@@ -197,8 +201,8 @@ jobs:
   release:
     name: Релиз
     needs: [code, build]
-    # Windows обязателен (на нём пользователи и автообновление); остальные — что успело собраться
-    if: ${{ !cancelled() && needs.code.result == 'success' && inputs.version != '' }}
+    # При любом сбое не менять последнюю версию.
+    if: ${{ success() && needs.code.result == 'success' && needs.build.result == 'success' && inputs.version != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -229,7 +233,11 @@ jobs:
           V="${INPUT_VERSION#v}"
           TAG="v$V"
           ls -la dist
-          if ! ls dist/Vitrina-Setup*.exe > /dev/null 2>&1; then echo "Windows-версия не собралась, релиз не выпускаю"; exit 1; fi
+          for file in Vitrina-Setup.exe Vitrina-mac-arm64.dmg Vitrina-mac-x64.dmg Vitrina-linux-x86_64.AppImage Vitrina-linux-amd64.deb; do
+            test -s "dist/$file"
+            cmp "dist/$file" "dist/${file%.*}-$V.${file##*.}"
+          done
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Эта версия уже выпущена"; exit 1; fi
           # условия и согласие программа и релизы показывают отсюда: они должны совпадать с теми, что внутри версии
           cp code/public/terms.md code/public/privacy.md pub/public/
           cd pub
@@ -240,10 +248,6 @@ jobs:
           SHA=$(git rev-parse HEAD)
           cd ..
           cp code/RELEASE_NOTES.md notes.md
-          printf '\n---\n\n**Условия пользования.** Скачивая и устанавливая Витрину, вы принимаете [условия пользования](https://github.com/%s/blob/%s/public/terms.md). Программа даётся «как есть», автор не отвечает за её работу и последствия использования, насколько это разрешает закон.\n' "$GITHUB_REPOSITORY" "$SHA" >> notes.md
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
-              --title "Витрина $V" --notes-file notes.md --latest
-          fi
+          printf '\n---\n\n**Условия пользования.** Скачивая и устанавливая LeadFlow, вы принимаете [условия пользования](https://github.com/%s/blob/%s/public/terms.md). Программа даётся «как есть», автор не отвечает за её работу и последствия использования, насколько это разрешает закон.\n' "$GITHUB_REPOSITORY" "$SHA" >> notes.md
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+              --title "LeadFlow $V" --notes-file notes.md --latest
