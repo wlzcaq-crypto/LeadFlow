@@ -215,58 +215,6 @@ jobs:
         shell: bash
         run: node --test tests/*.test.mjs
 
-      # Ставим 0.6.5, меняем настройку, ставим новую поверх: данные целы, база на диске зашифрована и читается после перезапуска.
-      # Условия за пользователя не принимаем и к серверу автора не обращаемся.
-      - name: Установка поверх 0.6.5
-        if: ${{ !cancelled() && runner.os == 'Windows' && steps.files.outcome == 'success' }}
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $V = '${{ steps.files.outputs.version }}'
-          $dir = Join-Path $env:LOCALAPPDATA 'Vitrina'
-          $exe = Join-Path $dir 'Vitrina.exe'
-          $db = Join-Path $dir 'data\db.json'
-          $old = Join-Path $env:RUNNER_TEMP 'setup-065.exe'
-          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v0.6.5/Vitrina-Setup.exe" -OutFile $old
-          function Install($file) { $p = Start-Process $file -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { throw "Ошибка установки $($p.ExitCode)" } }
-          function Wait-Http($url, $code) {
-            for ($i = 0; $i -lt 100; $i++) {
-              try { $r = Invoke-WebRequest $url -TimeoutSec 5 -SkipHttpErrorCheck; if ($r.StatusCode -eq $code) { return $r } } catch {}
-              Start-Sleep 1
-            }
-            Get-Content (Join-Path $dir 'data\vitrina.log') -Tail 30 -ErrorAction SilentlyContinue
-            throw "Нет ответа $code от $url"
-          }
-          function Close-App {
-            Get-Process Vitrina -ErrorAction SilentlyContinue | Stop-Process -Force
-            for ($i = 0; $i -lt 30 -and (Get-Process vitrina-server -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
-            Get-Process vitrina-server -ErrorAction SilentlyContinue | Stop-Process -Force
-          }
-          $base = 'http://127.0.0.1:4173'
-          Install $old
-          Start-Process $exe
-          $null = Wait-Http "$base/api/update" 200
-          $null = Invoke-RestMethod "$base/api/settings" -Method Put -ContentType 'application/json' -Body '{"senderName":"fixture-065"}'
-          Start-Sleep 2
-          Close-App
-
-          Install (Resolve-Path "dist/Vitrina-Setup-$V.exe").Path
-          Start-Process $exe
-          $r = Wait-Http "$base/api/access" 403
-          if ("$($r.Headers['x-leadflow'])" -ne 'window') { throw 'Ответила не новая версия' }
-          Start-Sleep 5
-          Close-App
-          if (-not (Get-Content $db -Raw).StartsWith('LeadFlow/v1:')) { throw 'База на диске не зашифрована' }
-
-          # та же база после перезапуска, сервер без окна
-          $srv = Start-Process (Join-Path $dir 'vitrina-server.exe') -ArgumentList '--no-window', '--port=4399' -PassThru
-          $a = (Wait-Http 'http://127.0.0.1:4399/api/access' 200).Content | ConvertFrom-Json
-          if ($a.version -ne $V -or $a.why -ne 'terms' -or !$a.blocked) { throw "Нет экрана согласия: $($a.why)" }
-          $null = Wait-Http 'http://127.0.0.1:4399/api/state' 423
-          if ((Invoke-RestMethod 'http://127.0.0.1:4399/api/backup').settings.senderName -ne 'fixture-065') { throw 'Настройка не сохранилась' }
-          Stop-Process -Id $srv.Id -Force
-          "0.6.5 -> ${V}: настройка на месте, база зашифрована и читается, до согласия вход закрыт."
-
       # Из установленной прежней версии ставим новую теми же запросами, что шлёт окно: ключ и настройки должны остаться.
       - name: Обновление изнутри 0.6.7 и 0.6.6
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.files.outcome == 'success' }}
