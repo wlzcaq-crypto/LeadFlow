@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        from: ['0.3.5', '0.4.5', '0.4.9', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.6.0', '0.6.1', '0.6.2', '0.6.3']
+        from: ['0.3.5', '0.4.5', '0.4.9', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.6.0', '0.6.1', '0.6.2', '0.6.3', '0.6.4', '0.6.5']
     steps:
       - name: Поставить старую и обновить
         shell: pwsh
@@ -57,9 +57,29 @@ jobs:
           if ($s.download.state -ne 'done') { throw "Не скачалось: $($s.download.error)" }
           $null = Invoke-RestMethod "$($a.base)/api/update/install" -Method Post -ContentType 'application/json' -Body '{}'
 
-          $n = Wait-App { param($x) $x.v -eq $to } 240
+          # с 0.6.6 посторонним программа не отвечает: узнаём новую по заголовку отказа
+          $new = $false
+          $until = (Get-Date).AddSeconds(240)
+          while (-not $new -and (Get-Date) -lt $until) {
+            foreach ($port in 4173..4185) {
+              try { $r = Invoke-WebRequest "http://127.0.0.1:$port/api/access" -TimeoutSec 3 -SkipHttpErrorCheck; if ("$($r.Headers['x-leadflow'])" -eq 'window') { $new = $true; break } } catch {}
+            }
+            Start-Sleep 2
+          }
           Get-Content (Join-Path $dir 'data\updates\install.log') -Encoding utf8 -ErrorAction SilentlyContinue
-          if (-not $n) { throw "Версия $to не открылась после установки" }
-          $kept = (Invoke-RestMethod "$($n.base)/api/state").settings.senderName
+          if (-not $new) { throw "Версия $to не открылась после установки" }
+          Start-Sleep 5
+          Get-Process Vitrina -ErrorAction SilentlyContinue | Stop-Process -Force
+          for ($i = 0; $i -lt 30 -and (Get-Process vitrina-server -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          Get-Process vitrina-server -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not (Get-Content (Join-Path $dir 'data\db.json') -Raw).StartsWith('LeadFlow/v1:')) { throw 'База на диске не зашифрована' }
+
+          # та же база после перезапуска, сервер без окна
+          $srv = Start-Process (Join-Path $dir 'vitrina-server.exe') -ArgumentList '--no-window', '--port=4399' -PassThru
+          $access = $null
+          for ($i = 0; $i -lt 60 -and -not $access; $i++) { try { $access = Invoke-RestMethod 'http://127.0.0.1:4399/api/access' -TimeoutSec 5 } catch { Start-Sleep 1 } }
+          if ($access.version -ne $to) { throw "После обновления версия '$($access.version)', ждали $to" }
+          $kept = (Invoke-RestMethod 'http://127.0.0.1:4399/api/backup').settings.senderName
+          Stop-Process -Id $srv.Id -Force
           if ($kept -ne $mark) { throw "Настройки не сохранились: '$kept'" }
-          "Готово: $env:FROM -> $($n.v), данные на месте"
+          "Готово: $env:FROM -> $to, данные на месте, база зашифрована"
