@@ -1,0 +1,60 @@
+# Кнопка «Старые версии»: прячет релизы 0.3.0–0.6.5 в черновики или возвращает их обратно.
+# Ничего не удаляет: файлы, описания и теги остаются, черновики видит только владелец репозитория.
+# Список версий записан здесь целиком, поэтому 0.6.6 и новее кнопка не тронет. Повторный запуск безопасен.
+name: Старые версии
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Что сделать с версиями 0.3.0–0.6.5'
+        type: choice
+        options: ['Спрятать', 'Вернуть']
+        default: 'Спрятать'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: old-releases
+
+jobs:
+  old:
+    name: ${{ inputs.action }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ACTION: ${{ inputs.action }}
+      OLD: >-
+        v0.3.0 v0.3.1 v0.3.2 v0.3.3 v0.3.4 v0.3.5 v0.3.6 v0.3.7 v0.3.8 v0.3.9
+        v0.4.0 v0.4.1 v0.4.2 v0.4.3 v0.4.4 v0.4.5 v0.4.7 v0.4.8 v0.4.9
+        v0.5.0 v0.5.1 v0.5.2 v0.5.3 v0.5.4 v0.5.5 v0.5.6 v0.5.7 v0.5.8 v0.5.9
+        v0.6.0 v0.6.1 v0.6.2 v0.6.3 v0.6.4 v0.6.5
+    steps:
+      - name: ${{ inputs.action }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$ACTION" in
+            Спрятать) DRAFT=true ;;
+            Вернуть) DRAFT=false ;;
+            *) echo "Неизвестное действие"; exit 1 ;;
+          esac
+          LATEST=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          # последнюю версию качают люди и программа: её прятать нельзя
+          for tag in $OLD; do [ "$tag" != "$LATEST" ] || { echo "$tag сейчас последняя, ничего не меняю"; exit 1; }; done
+          gh api "repos/$REPO/releases?per_page=100" --jq '.[]|[.tag_name,(.id|tostring),(.draft|tostring)]|join(" ")' > all.txt
+          DONE=0
+          for tag in $OLD; do
+            FOUND=$(awk -v t="$tag" '$1==t' all.txt)
+            [ "$(grep -c . <<<"$FOUND")" = 1 ] || { echo "$tag: нет релиза или их несколько, останавливаюсь"; exit 1; }
+            read -r _ id draft <<<"$FOUND"
+            if [ "$draft" = "$DRAFT" ]; then echo "$tag: уже так"; continue; fi
+            gh api -X PATCH "repos/$REPO/releases/$id" -F draft=$DRAFT -f make_latest=false --silent
+            echo "$tag: готово"; DONE=$((DONE+1))
+          done
+          NOW=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          [ "$NOW" = "$LATEST" ] || { echo "Последняя версия сменилась: было $LATEST, стало $NOW"; exit 1; }
+          echo "$ACTION: изменено $DONE. Последняя версия прежняя: $LATEST" | tee -a "$GITHUB_STEP_SUMMARY"
