@@ -6,47 +6,60 @@
 <link rel="canonical" href="https://leadflow-ru.vercel.app/">
 <title>LeadFlow: находит заведения без сайта и делает им демо</title>
 <meta name="description" content="Программа для Windows, Mac и Linux. Ищет заведения на Яндекс Картах и в 2ГИС, собирает им демо-сайт и готовит сообщение владельцу.">
-<meta name="theme-color" content="#eda63a">
+<meta name="theme-color" content="#111216">
 <meta property="og:type" content="website">
 <meta property="og:title" content="LeadFlow">
 <meta property="og:description" content="Находит заведения без сайта, делает им демо-сайт и помогает написать владельцу.">
 <meta property="og:image" content="https://leadflow-ru.vercel.app/img/og.jpg">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/fonts/sofia-sans-extra-condensed-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
+<header class="top glass">
+  <a class="logo" href="/"><img src="/icon.svg" width="30" height="30" alt="">LeadFlow</a>
+  <nav aria-label="Разделы"><a href="#demos">Демо-сайты</a><a href="#how">Как работает</a><a href="#news">Что нового</a><a class="to-dl" href="#download">Скачать</a></nav>
+</header>
 <div class="hero">
-  <header class="top">
-    <a class="logo" href="/"><img src="/icon.svg" width="32" height="32" alt="">LeadFlow</a>
-    <nav aria-label="Разделы"><a href="#demos">Демо-сайты</a><a href="#how">Как работает</a><a href="#news">Что нового</a><a href="#download">Скачать</a></nav>
-  </header>
   <div class="hero-in">
     <div class="hero-t">
-      <h1>Находит заведения без сайта и сразу делает им сайт</h1>
+      <h1><span>Находит заведения</span> <span>без сайта и сразу</span> <span>делает им сайт</span></h1>
       <p>LeadFlow ищет на Яндекс Картах и в 2ГИС, собирает демо из карточки заведения и готовит сообщение владельцу. Вам остаётся отправить его и договориться о цене.</p>
       <div class="get">
-        <a class="btn" id="main-dl" href="/download/windows" data-os="windows">Скачать для Windows</a>
+        <a class="btn amber" id="main-dl" href="/download/windows" data-os="windows"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M10 3v9M6.2 8.6 10 12.4l3.8-3.8"/><path d="M4 16.5h12"/></svg><span>Скачать для Windows</span></a>
         <a class="more" id="main-more" href="#download">Mac и Linux</a>
       </div>
       <p class="meta" id="main-meta">Windows 10 и 11</p>
     </div>
-    <div class="hero-v">
-      <img class="win" src="/img/board.webp" width="1779" height="1299" alt="Воронка LeadFlow: заведения по шагам от новых до отправленных" fetchpriority="high">
-      <img class="phone" src="/img/phone.webp" width="512" height="1030" alt="Демо-сайт пиццерии на телефоне">
+    <div class="street">
+      <img class="still" src="/img/street.webp" width="1600" height="1216" alt="Вечерняя улица: пиццерия, цветы, кофе, бургеры, кровля и глэмпинг. Над пиццерией висит её новый сайт" fetchpriority="high">
+      <canvas aria-hidden="true"></canvas>
+      <div class="find glass"><i class="bars" style="--n:10"></i><div><b id="f-n">Пиццерия</b><span id="f-s">Сайт готов</span></div><a id="f-a" href="/demos/pizza/" target="_blank" rel="noopener">Открыть</a></div>
+      <p class="hint">Улицу можно вращать, на дом можно нажать</p>
     </div>
   </div>
 </div>
 
 <main>
+<section class="app">
+  <div class="wrap">
+    <h2 class="rv">Вся работа в одном окне</h2>
+    <p class="rv">Каждое заведение идёт по шагам: новое, отправлено, в диалоге, сделка. Видно, кому пора написать и кто уже смотрел свой сайт.</p>
+    <div class="app-v"><div class="win glass"><img src="/img/board.webp" width="1779" height="1299" loading="lazy" alt="Воронка LeadFlow: заведения по шагам от новых до отправленных"></div>
+      <div class="phone"><img src="/img/phone.webp" width="512" height="1030" loading="lazy" alt="Демо-сайт пиццерии на телефоне"></div></div>
+  </div>
+</section>
+
 <section class="demos" id="demos">
   <div class="wrap">
-    <div class="sec-h">
+    <div class="sec-h rv">
       <h2>Такой сайт увидит владелец</h2>
       <p>Услуги, часы, фото и отзывы программа берёт из карточки на картах. У каждого демо три вида на выбор. Здесь шесть примеров, в программе 89 направлений с 3D и 272 шаблона.</p>
     </div>
-    <div class="tabs" role="group" aria-label="Пример сайта">
+    <div class="tabs glass" role="group" aria-label="Пример сайта">
+      <i class="thumb" aria-hidden="true"></i>
       <button type="button" data-k="glamp" data-bg="#c5d3cb" aria-pressed="true">Глэмпинг</button>
       <button type="button" data-k="pizza" data-bg="#f3c74f" aria-pressed="false">Пиццерия</button>
       <button type="button" data-k="flowers" data-bg="#f0dbd3" aria-pressed="false">Цветы</button>
@@ -57,35 +70,35 @@
     <div class="stage" id="stage">
       <picture><source media="(max-width:760px)" srcset="/img/glamp-m.webp" width="640" height="1280"><img src="/img/glamp.webp" width="1600" height="1000" loading="lazy" alt="Демо-сайт: глэмпинг"></picture>
     </div>
-    <div class="stage-f"><a class="btn" id="live" href="/demos/glamp/" target="_blank" rel="noopener">Открыть сайт вживую</a><p id="tip">Домик у озера поворачивается вслед за мышью или пальцем</p></div>
+    <div class="stage-f glass"><a class="btn" id="live" href="/demos/glamp/" target="_blank" rel="noopener">Открыть сайт вживую</a><p id="tip">Домик у озера поворачивается вслед за мышью или пальцем</p></div>
   </div>
 </section>
 
 <section class="how" id="how">
   <div class="wrap">
-    <h2>От карты до сделки</h2>
+    <h2 class="rv">От карты до сделки</h2>
     <article class="step">
-      <div class="step-t"><div class="st"><i class="bars" style="--n:3"></i>Новые</div>
+      <div class="step-t rv"><div class="st"><i class="bars" style="--n:3"></i>Новые</div>
         <h3>Найти, кому нужен сайт</h3>
         <p>Выбираете город и нишу. Программа сама проходит по картам в обычном браузере и откладывает тех, у кого сайта нет, есть только соцсети или сайт не открывается на телефоне. Сетевые точки пропускает.</p>
         <p>В карточке видно, что заведение теряет без сайта. С цитатами из отзывов, если на это жаловались гости.</p></div>
-      <div class="shot tall"><img src="/img/card.webp" width="840" height="1240" loading="lazy" alt="Карточка барбершопа: потенциал 95 из 100 и пять слабых мест"></div>
+      <div class="shot glass tall tilt rv"><div><img src="/img/card.webp" width="840" height="1240" loading="lazy" alt="Карточка барбершопа: потенциал 95 из 100 и пять слабых мест"></div></div>
     </article>
     <article class="step rev">
-      <div class="step-t"><div class="st"><i class="bars" style="--n:6"></i>Отправлено</div>
+      <div class="step-t rv"><div class="st"><i class="bars" style="--n:6"></i>Отправлено</div>
         <h3>Написать владельцу</h3>
         <p>Текст уже готов: с названием заведения и поводом написать. Кнопка открывает нужный чат в WhatsApp, Telegram, ВКонтакте или MAX, сообщение вставлено.</p>
         <p>Если владелец возразит, в программе есть ответы на 10 частых возражений.</p></div>
-      <div class="shot tall"><img src="/img/message.webp" width="840" height="1240" loading="lazy" alt="Готовое сообщение владельцу автосервиса"></div>
+      <div class="shot glass tall tilt rv"><div><img src="/img/message.webp" width="840" height="1240" loading="lazy" alt="Готовое сообщение владельцу автосервиса"></div></div>
     </article>
     <article class="step wide">
-      <div class="step-t"><div class="st"><i class="bars" style="--n:10"></i>Сделка</div>
+      <div class="step-t rv"><div class="st"><i class="bars" style="--n:10"></i>Сделка</div>
         <h3>Не потерять тех, кто ответил</h3>
         <p>Экран «Сегодня» собирает в один список, кому ответить, кто несколько раз открывал демо и молчит и кому пора напомнить. Дальше цена, предоплата, счёт и договор из той же карточки.</p></div>
-      <div class="shot"><img src="/img/today.webp" width="1760" height="1100" loading="lazy" alt="Экран «Сегодня»: кому ответить и кто смотрит демо"></div>
+      <div class="shot glass tilt rv"><div><img src="/img/today.webp" width="1760" height="1100" loading="lazy" alt="Экран «Сегодня»: кому ответить и кто смотрит демо"></div></div>
     </article>
 
-    <dl class="rest">
+    <dl class="rest rv">
       <div><dt>Публикация в один клик</dt><dd>Демо выкладывается на бесплатный Vercel и получает ссылку. Без ответа убирается само.</dd></div>
       <div><dt>Тексты от нейросети</dt><dd>DeepSeek, ChatGPT, Claude, Gemini или ваш сервис. Без ключа работают шаблоны.</dd></div>
       <div><dt>Telegram-бот</dt><dd>Демо, ответы клиентам и счёт с телефона, даже если компьютер выключен.</dd></div>
@@ -103,13 +116,13 @@
 
 <section class="dl" id="download">
   <div class="wrap">
-    <div class="sec-h"><h2>Скачать LeadFlow</h2><p id="dl-v">Кнопки всегда отдают последнюю версию, файл качается сразу.</p></div>
-    <ul class="files">
-      <li><div><b>Windows</b><span>10 и 11</span></div><a class="btn" href="/download/windows" data-os="windows">Скачать .exe</a><small data-size="windows"></small></li>
-      <li><div><b>Mac на чипе Apple</b><span>M1 и новее, macOS 11+</span></div><a class="btn" href="/download/mac" data-os="mac">Скачать .dmg</a><small data-size="mac"></small></li>
-      <li><div><b>Mac на Intel</b><span>macOS 11+</span></div><a class="btn" href="/download/mac-intel" data-os="mac">Скачать .dmg</a><small data-size="mac-intel"></small></li>
-      <li><div><b>Linux</b><span>любой дистрибутив</span></div><a class="btn" href="/download/linux" data-os="linux">Скачать AppImage</a><small data-size="linux"></small></li>
-      <li><div><b>Ubuntu, Debian, Mint</b><span>пакет</span></div><a class="btn" href="/download/linux-deb" data-os="deb">Скачать .deb</a><small data-size="linux-deb"></small></li>
+    <div class="sec-h rv"><h2>Скачать LeadFlow</h2><p id="dl-v">Кнопки всегда отдают последнюю версию, файл качается сразу.</p></div>
+    <ul class="files rv">
+      <li><div><b>Windows</b><span>10 и 11</span></div><a class="btn" href="/download/windows" data-os="windows"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M10 3v9M6.2 8.6 10 12.4l3.8-3.8"/><path d="M4 16.5h12"/></svg><span>Скачать .exe</span></a><small data-size="windows"></small></li>
+      <li><div><b>Mac на чипе Apple</b><span>M1 и новее, macOS 11+</span></div><a class="btn" href="/download/mac" data-os="mac"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M10 3v9M6.2 8.6 10 12.4l3.8-3.8"/><path d="M4 16.5h12"/></svg><span>Скачать .dmg</span></a><small data-size="mac"></small></li>
+      <li><div><b>Mac на Intel</b><span>macOS 11+</span></div><a class="btn" href="/download/mac-intel" data-os="mac"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M10 3v9M6.2 8.6 10 12.4l3.8-3.8"/><path d="M4 16.5h12"/></svg><span>Скачать .dmg</span></a><small data-size="mac-intel"></small></li>
+      <li><div><b>Linux</b><span>любой дистрибутив</span></div><a class="btn" href="/download/linux" data-os="linux"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M10 3v9M6.2 8.6 10 12.4l3.8-3.8"/><path d="M4 16.5h12"/></svg><span>Скачать AppImage</span></a><small data-size="linux"></small></li>
+      <li><div><b>Ubuntu, Debian, Mint</b><span>пакет</span></div><a class="btn" href="/download/linux-deb" data-os="deb"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M10 3v9M6.2 8.6 10 12.4l3.8-3.8"/><path d="M4 16.5h12"/></svg><span>Скачать .deb</span></a><small data-size="linux-deb"></small></li>
     </ul>
     <p class="note">Для входа нужен ключ доступа или одобрение автора. Запрос отправляется с первого экрана программы. Обновления она потом находит сама.</p>
     <div class="inst">
@@ -125,6 +138,7 @@
 <footer><div class="wrap"><p>Скачивая и устанавливая LeadFlow, вы принимаете <a href="/terms">условия пользования</a>. Какие сведения об установке получает автор, написано в <a href="/privacy">согласии</a>.</p><p>Рассылку и публикацию сайтов вы ведёте от своего имени. За согласие получателей и правила мессенджеров отвечаете тоже вы.</p></div></footer>
 
 <dialog id="after" aria-labelledby="after-h"><h2 id="after-h">Файл скачивается</h2><div id="after-b"></div><div class="dlg-f"><button class="btn" type="button" id="after-x">Понятно</button><a id="after-r" href="/download/windows">Скачать ещё раз</a></div></dialog>
+<script src="/street.js" defer></script>
 <script src="/site.js" defer></script>
 </body>
 </html>
