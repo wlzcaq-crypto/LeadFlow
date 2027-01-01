@@ -60,8 +60,8 @@
 - Автоматическую отправку включаете вы сами. За согласие получателей и правила мессенджеров отвечаете тоже вы.
 
 <div align="center">
-<img src="/docs/screens/card.webp" alt="Рентген заведения: пять слабых мест" width="440">
-<img src="/docs/screens/message.webp" alt="Готовое сообщение владельцу" width="440">
+<img src="/docs/screens/card.webp" alt="Рентген заведения: пять слабых мест" width="49%">
+<img src="/docs/screens/message.webp" alt="Готовое сообщение владельцу" width="49%">
 </div>
 
 ## Что ещё есть
