@@ -12,7 +12,7 @@
 <a href="https://github.com/wlzcaq-crypto/LeadFlow/releases/latest/download/LeadFlow-linux-x86_64.AppImage"><img src="/docs/buttons/linux-appimage.png" width="300" alt="Скачать для Linux, AppImage"></a>
 <a href="https://github.com/wlzcaq-crypto/LeadFlow/releases/latest/download/LeadFlow-linux-amd64.deb"><img src="/docs/buttons/linux-deb.png" width="300" alt="Скачать для Ubuntu и Debian, пакет deb"></a>
 
-Кнопки всегда скачивают последнюю версию. [Как установить](#установка) · [Что нового](https://github.com/wlzcaq-crypto/LeadFlow/releases/latest) · [Все версии](https://github.com/wlzcaq-crypto/LeadFlow/releases)
+Кнопки всегда скачивают последнюю версию. [Сайт LeadFlow](https://leadflow-ru.vercel.app) · [Как установить](#установка) · [Что нового](https://github.com/wlzcaq-crypto/LeadFlow/releases/latest) · [Все версии](https://github.com/wlzcaq-crypto/LeadFlow/releases)
 
 <sub>Для входа нужен ключ доступа или одобрение автора, запрос отправляется с первого экрана. Скачивая и устанавливая LeadFlow, вы принимаете <a href="/public/terms.md">условия пользования</a>.</sub>
 

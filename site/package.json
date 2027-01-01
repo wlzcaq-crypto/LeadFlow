@@ -1,0 +1,12 @@
+{
+  "name": "leadflow-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "street": "npx esbuild@0.25 src/street.js --bundle --format=iife --minify --outfile=public/street.js",
+    "app": "npx esbuild@0.25 src/app/player.js --bundle --format=iife --minify --outfile=public/app/player.js"
+  }
+}

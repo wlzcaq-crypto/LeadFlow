@@ -1,0 +1,9 @@
+#ghost{position:fixed;left:-3px;top:-2px;z-index:200;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+#ghost.on{opacity:1}
+#ghost svg{display:block;transform-origin:3px 2px;transition:transform .12s}
+#ghost.press svg{transform:scale(.8)}
+.asleep *{overscroll-behavior:auto!important}
+.asleep :is(.params,.scroll,.board,.col-b,.dr-b,.b-pane,.settings,.search,.main,.stats-page,.or-page,.td-page,.set-nav,.side){overflow-y:hidden!important}
+.chat-fab,.as-fab{display:none}
+.col.over{outline:1px dashed rgba(240,166,58,.7);outline-offset:-2px;border-radius:12px}
+.drawer>*{min-width:0;max-width:100vw}
