@@ -38,7 +38,7 @@ h3{font-size:clamp(22px,2vw,28px);line-height:1.2;font-weight:500}
 .top nav a{text-decoration:none;padding:9px 14px;border-radius:11px;transition:background-color .15s}
 .top .to-dl{background:rgba(255,255,255,.14)}
 @media(hover:hover){.top nav a:hover{background:rgba(255,255,255,.14)}.top .to-dl:hover{background:var(--amber);color:var(--ink)}}
-[id]{scroll-margin-top:72px}#demos,#how,#news,#download{scroll-margin-top:0}
+[id]{scroll-margin-top:72px}#demos,#how,#wall,#price,#news,#download{scroll-margin-top:0}
 
 /* первый экран */
 .hero{position:relative;overflow:hidden;background:radial-gradient(70% 62% at 74% 62%,#343037 0,#212228 45%,transparent 100%),linear-gradient(#0e0f14,#17181d)}
@@ -106,6 +106,37 @@ h1 span{display:block;white-space:nowrap}
 .stage-f{position:relative;z-index:2;display:flex;align-items:center;gap:12px 24px;width:fit-content;max-width:calc(100% - 48px);margin:-44px auto 0;padding:12px 28px 12px 12px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34));border-color:rgba(255,255,255,.6);color:#1d1409;box-shadow:0 24px 40px -24px rgba(0,0,0,.5)}
 .stage-f .btn{flex:none}
 
+/* стена живых сайтов: два ряда плывут навстречу, под мышкой замирают. На сенсорном экране листаются пальцем */
+.wall{padding:104px 0 112px;overflow:hidden;background:radial-gradient(50% 50% at 50% 60%,rgba(96,128,190,.2),transparent),linear-gradient(#17181d,var(--g0))}
+.wall h2+p{color:var(--t2)}
+.row{margin-top:20px}.sec-h+.row{margin-top:56px}
+.row ul{display:flex;gap:20px;width:max-content;padding:0 10px}
+.row li{flex:none}
+.row a{display:block;width:clamp(300px,29vw,460px);padding-top:6px;text-decoration:none}
+.row img{width:100%;border-radius:16px;transition:transform .45s var(--ease)}
+.row span{display:block;padding:12px 4px 0;font-weight:500;color:var(--t2);transition:color .2s}
+.row a:focus-visible{outline-offset:-2px;border-radius:16px}
+@media(hover:hover){.row a:hover img{transform:translateY(-6px)}.row a:hover span{color:var(--t1)}}
+.row.go{display:flex}.row.go ul{flex:none;animation:drift 90s linear infinite paused;padding:0 20px 0 0}
+.row.go+.row.go ul{animation-direction:reverse}
+.wall.near .row.go ul{animation-play-state:running}
+.wall .row.go:is(:hover,:focus-within) ul{animation-play-state:paused}
+@keyframes drift{to{transform:translateX(-100%)}}
+.row:not(.go){overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:32px}.row:not(.go) ul{padding:0 32px}.row:not(.go) li{scroll-snap-align:start}
+
+/* цена и вопросы */
+.price{padding:112px 0;background:radial-gradient(40% 60% at 16% 50%,rgba(237,166,58,.3),transparent),var(--g0)}
+.price .wrap{display:grid;grid-template-columns:5fr 6fr;gap:48px 80px;align-items:start}
+.tag{padding:36px;border-radius:28px}
+.tag h2{font:500 20px/1.3 var(--sans);letter-spacing:0}
+.sum{margin:12px 0 20px;font:800 clamp(88px,10vw,148px)/.84 var(--big);color:var(--amber);white-space:nowrap}
+.tag ul{margin:24px 0 32px;border-top:1px solid rgba(255,255,255,.16)}
+.tag li{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+.tag .btn{width:100%}
+.try{margin-top:16px;color:#c9cad0;font-size:15px}
+.faq h2{margin-bottom:32px}
+.faq details p{color:var(--t2);padding-bottom:20px;max-width:40em}
+
 /* путь */
 .how{position:relative;padding:112px 0 104px;background:radial-gradient(46% 34% at 88% 30%,rgba(237,166,58,.2),transparent),radial-gradient(46% 34% at 8% 52%,rgba(96,128,190,.24),transparent),linear-gradient(#17181d,var(--g0))}
 .bars{--v:var(--n);display:block;width:78px;height:14px;background:linear-gradient(90deg,var(--amber) calc(var(--v)*8px),rgba(237,237,237,.22) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
@@ -158,7 +189,7 @@ dialog h2{font-size:44px;margin-bottom:16px}
   .hero-t{width:min(1240px,100% - 64px);margin:0 auto}
   .street{margin:0;min-height:0;height:78vw}
   .find{left:32px;bottom:24px}.hint{display:none}
-  .sec-h,.news .wrap{grid-template-columns:1fr}
+  .sec-h,.news .wrap,.price .wrap{grid-template-columns:1fr}
   .rest{grid-template-columns:1fr 1fr}
   .path{grid-template-columns:1fr 1fr}
 }
@@ -174,7 +205,8 @@ dialog h2{font-size:44px;margin-bottom:16px}
   .street{height:auto;padding-top:88vw}
   .street canvas,.still{height:88vw;bottom:auto}
   .find{position:relative;left:0;bottom:0;margin:0 20px;min-width:0}
-  .demos,.how,.dl,.news{padding:72px 0}
+  .demos,.how,.dl,.news,.wall,.price{padding:72px 0}
+  .row:not(.go) ul{gap:12px;padding:0 20px}.row:not(.go){scroll-padding:20px}.row a{width:78vw;max-width:340px}.sec-h+.row{margin-top:36px}.tag{padding:24px;border-radius:24px}
   .app-v{margin:32px -12px 0}.win{padding:6px;border-radius:24px}.win iframe{height:min(640px,calc(100svh - 110px));border-radius:19px}
   .path{grid-template-columns:1fr;gap:4px}.path button{padding:14px 12px}
   .tabs{overflow-x:auto;margin:32px 0 20px;scrollbar-width:none}.tabs button{flex:none;padding:0 15px}

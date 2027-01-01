@@ -153,3 +153,14 @@ addEventListener('message', (e) => {
 });
 path.forEach((b, i) => b.addEventListener('click', () => { begun = true; play(i, false); if (small.matches) $('#win').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }));
 $('#win').addEventListener('pointerleave', () => app.contentWindow?.lf?.sleep());
+
+// Стена сайтов: на компьютере ряды плывут сами, пока видны. Копия ряда нужна, чтобы не было стыка.
+if (!calm && matchMedia('(hover:hover) and (min-width:761px)').matches) {
+  $$('.row').forEach((r) => {
+    const c = r.firstElementChild.cloneNode(true);
+    c.setAttribute('aria-hidden', 'true');
+    $$('a', c).forEach((a) => { a.tabIndex = -1; });
+    r.append(c); r.classList.add('go');
+  });
+  new IntersectionObserver((e) => $('#wall').classList.toggle('near', e[e.length - 1].isIntersecting)).observe($('#wall'));
+}
