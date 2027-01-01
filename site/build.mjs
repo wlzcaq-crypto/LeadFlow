@@ -38,7 +38,7 @@ for (const name of ['terms', 'privacy']) {
   fs.writeFileSync(new URL(`public/${name}.html`, here), `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/site.css"></head>
-<body class="doc"><header class="top glass"><a class="logo" href="/"><img src="/icon.svg" width="32" height="32" alt="">LeadFlow</a></header>
+<body class="doc"><header class="top"><a class="logo" href="/"><img src="/icon.svg" width="32" height="32" alt="">LeadFlow</a></header>
 <main>
 ${mdToHtml(md)}</main></body></html>
 `);
