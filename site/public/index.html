@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeadFlow: находит заведения без сайта и делает им демо</title>
+<meta name="description" content="Программа для Windows, Mac и Linux. Ищет заведения на Яндекс Картах и в 2ГИС, собирает им демо-сайт и готовит сообщение владельцу.">
+<meta name="theme-color" content="#eda63a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LeadFlow">
+<meta property="og:description" content="Находит заведения без сайта, делает им демо-сайт и помогает написать владельцу.">
+<meta property="og:image" content="/img/og.jpg">
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/fonts/sofia-sans-extra-condensed-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<div class="hero">
+  <header class="top">
+    <a class="logo" href="/"><img src="/icon.svg" width="32" height="32" alt="">LeadFlow</a>
+    <nav aria-label="Разделы"><a href="#demos">Демо-сайты</a><a href="#how">Как работает</a><a href="#news">Что нового</a><a href="#download">Скачать</a></nav>
+  </header>
+  <div class="hero-in">
+    <div class="hero-t">
+      <h1>Находит заведения без сайта и сразу делает им сайт</h1>
+      <p>LeadFlow ищет на Яндекс Картах и в 2ГИС, собирает демо из карточки заведения и готовит сообщение владельцу. Вам остаётся отправить его и договориться о цене.</p>
+      <div class="get">
+        <a class="btn" id="main-dl" href="/download/windows" data-os="windows">Скачать для Windows</a>
+        <a class="more" id="main-more" href="#download">Mac и Linux</a>
+      </div>
+      <p class="meta" id="main-meta">Windows 10 и 11</p>
+    </div>
+    <div class="hero-v">
+      <img class="win" src="/img/board.webp" width="1779" height="1299" alt="Воронка LeadFlow: заведения по шагам от новых до отправленных" fetchpriority="high">
+      <img class="phone" src="/img/phone.webp" width="512" height="1030" alt="Демо-сайт пиццерии на телефоне">
+    </div>
+  </div>
+</div>
+
+<main>
+<section class="demos" id="demos">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>Такой сайт увидит владелец</h2>
+      <p>Услуги, часы, фото и отзывы программа берёт из карточки на картах. У каждого демо три вида на выбор. Здесь шесть примеров, в программе 89 направлений с 3D и 272 шаблона.</p>
+    </div>
+    <div class="tabs" role="group" aria-label="Пример сайта">
+      <button type="button" data-k="glamp" data-bg="#c5d3cb" aria-pressed="true">Глэмпинг</button>
+      <button type="button" data-k="pizza" data-bg="#f3c74f" aria-pressed="false">Пиццерия</button>
+      <button type="button" data-k="flowers" data-bg="#f0dbd3" aria-pressed="false">Цветы</button>
+      <button type="button" data-k="roof" data-bg="#dbc3aa" aria-pressed="false">Кровля</button>
+      <button type="button" data-k="burger" data-bg="#143d2b" data-dark aria-pressed="false">Бургеры</button>
+      <button type="button" data-k="coffee" data-bg="#a32a1c" data-dark aria-pressed="false">Кофейня</button>
+    </div>
+    <div class="stage" id="stage">
+      <picture><source media="(max-width:760px)" srcset="/img/glamp-m.webp" width="640" height="1280"><img src="/img/glamp.webp" width="1600" height="1000" loading="lazy" alt="Демо-сайт: глэмпинг"></picture>
+    </div>
+    <div class="stage-f"><a class="btn" id="live" href="/demos/glamp/" target="_blank" rel="noopener">Открыть сайт вживую</a><p id="tip">Домик у озера поворачивается вслед за мышью или пальцем</p></div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>От карты до сделки</h2>
+    <article class="step">
+      <div class="step-t"><div class="st"><i class="bars" style="--n:3"></i>Новые</div>
+        <h3>Найти, кому нужен сайт</h3>
+        <p>Выбираете город и нишу. Программа сама проходит по картам в обычном браузере и откладывает тех, у кого сайта нет, есть только соцсети или сайт не открывается на телефоне. Сетевые точки пропускает.</p>
+        <p>В карточке видно, что заведение теряет без сайта. С цитатами из отзывов, если на это жаловались гости.</p></div>
+      <div class="shot tall"><img src="/img/card.webp" width="840" height="1240" loading="lazy" alt="Карточка барбершопа: потенциал 95 из 100 и пять слабых мест"></div>
+    </article>
+    <article class="step rev">
+      <div class="step-t"><div class="st"><i class="bars" style="--n:6"></i>Отправлено</div>
+        <h3>Написать владельцу</h3>
+        <p>Текст уже готов: с названием заведения и поводом написать. Кнопка открывает нужный чат в WhatsApp, Telegram, ВКонтакте или MAX, сообщение вставлено.</p>
+        <p>Если владелец возразит, в программе есть ответы на 10 частых возражений.</p></div>
+      <div class="shot tall"><img src="/img/message.webp" width="840" height="1240" loading="lazy" alt="Готовое сообщение владельцу автосервиса"></div>
+    </article>
+    <article class="step wide">
+      <div class="step-t"><div class="st"><i class="bars" style="--n:10"></i>Сделка</div>
+        <h3>Не потерять тех, кто ответил</h3>
+        <p>Экран «Сегодня» собирает в один список, кому ответить, кто несколько раз открывал демо и молчит и кому пора напомнить. Дальше цена, предоплата, счёт и договор из той же карточки.</p></div>
+      <div class="shot"><img src="/img/today.webp" width="1760" height="1100" loading="lazy" alt="Экран «Сегодня»: кому ответить и кто смотрит демо"></div>
+    </article>
+
+    <dl class="rest">
+      <div><dt>Публикация в один клик</dt><dd>Демо выкладывается на бесплатный Vercel и получает ссылку. Без ответа убирается само.</dd></div>
+      <div><dt>Тексты от нейросети</dt><dd>DeepSeek, ChatGPT, Claude, Gemini или ваш сервис. Без ключа работают шаблоны.</dd></div>
+      <div><dt>Telegram-бот</dt><dd>Демо, ответы клиентам и счёт с телефона, даже если компьютер выключен.</dd></div>
+      <div><dt>Проверка сайтов</dt><dd>Оценка от 0 до 100 и отчёт в PDF, который можно отправить владельцу.</dd></div>
+      <div><dt>Расширение для браузера</dt><dd>Оценивает заведения прямо на Яндекс Картах, подсказывает в WhatsApp Web и Telegram Web.</dd></div>
+      <div><dt>Данные у вас</dt><dd>База и ключи лежат на вашем компьютере. Копия базы делается каждый день, есть выгрузка в Excel.</dd></div>
+    </dl>
+    <p class="fine">На снимках и в примерах выдуманные заведения, имена и телефоны.</p>
+  </div>
+</section>
+
+<section class="news" id="news" hidden>
+  <div class="wrap"><h2>Что нового<span id="news-v"></span></h2><div id="news-l"></div></div>
+</section>
+
+<section class="dl" id="download">
+  <div class="wrap">
+    <div class="sec-h"><h2>Скачать LeadFlow</h2><p id="dl-v">Кнопки всегда отдают последнюю версию, файл качается сразу.</p></div>
+    <ul class="files">
+      <li><div><b>Windows</b><span>10 и 11</span></div><a class="btn" href="/download/windows" data-os="windows">Скачать .exe</a><small data-size="windows"></small></li>
+      <li><div><b>Mac на чипе Apple</b><span>M1 и новее, macOS 11+</span></div><a class="btn" href="/download/mac" data-os="mac">Скачать .dmg</a><small data-size="mac"></small></li>
+      <li><div><b>Mac на Intel</b><span>macOS 11+</span></div><a class="btn" href="/download/mac-intel" data-os="mac">Скачать .dmg</a><small data-size="mac-intel"></small></li>
+      <li><div><b>Linux</b><span>любой дистрибутив</span></div><a class="btn" href="/download/linux" data-os="linux">Скачать AppImage</a><small data-size="linux"></small></li>
+      <li><div><b>Ubuntu, Debian, Mint</b><span>пакет</span></div><a class="btn" href="/download/linux-deb" data-os="deb">Скачать .deb</a><small data-size="linux-deb"></small></li>
+    </ul>
+    <p class="note">Для входа нужен ключ доступа или одобрение автора. Запрос отправляется с первого экрана программы. Обновления она потом находит сама.</p>
+    <div class="inst">
+      <details data-os="windows"><summary>Как установить на Windows</summary><ol><li>Запустите LeadFlow-Setup.exe. Права администратора не нужны.</li><li>Если появится синее окно «Система Windows защитила ваш компьютер», нажмите «Подробнее», затем «Выполнить в любом случае». Окно появляется, потому что у программы нет платной цифровой подписи.</li><li>Ярлык будет на рабочем столе и в «Пуске».</li></ol></details>
+      <details data-os="mac"><summary>Как установить на Mac</summary><ol><li>Какой у вас Mac, видно в меню Apple, пункт «Об этом Mac»: «Чип Apple» или «Процессор Intel».</li><li>Откройте .dmg и перетащите LeadFlow в «Программы».</li><li>При первом запуске macOS программу не пустит: платной подписи Apple у неё нет. Нажмите «Готово», зайдите в «Системные настройки», «Конфиденциальность и безопасность» и внизу нажмите «Всё равно открыть».</li><li>Если пишет «Программа повреждена», один раз выполните в Терминале <code>xattr -cr /Applications/LeadFlow.app</code></li><li>Для поиска по картам нужен Chrome, Edge, Chromium или Яндекс Браузер.</li></ol></details>
+      <details data-os="linux"><summary>Как запустить AppImage на Linux</summary><ol><li>Разрешите запуск в свойствах файла или командой <code>chmod +x LeadFlow-linux-x86_64.AppImage</code></li><li>На Ubuntu 22.04 и новее может понадобиться <code>sudo apt install libfuse2</code></li><li>Для поиска по картам нужен Chrome, Chromium или Edge.</li></ol></details>
+      <details data-os="deb"><summary>Как поставить пакет .deb</summary><ol><li>В папке с файлом выполните <code>sudo apt install ./LeadFlow-linux-amd64.deb</code></li><li>Для поиска по картам нужен Chrome, Chromium или Edge.</li></ol></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p>Скачивая и устанавливая LeadFlow, вы принимаете <a href="/terms">условия пользования</a>. Какие сведения об установке получает автор, написано в <a href="/privacy">согласии</a>.</p><p>Рассылку и публикацию сайтов вы ведёте от своего имени. За согласие получателей и правила мессенджеров отвечаете тоже вы.</p></div></footer>
+
+<dialog id="after" aria-labelledby="after-h"><h2 id="after-h">Файл скачивается</h2><div id="after-b"></div><div class="dlg-f"><button class="btn" type="button" id="after-x">Понятно</button><a id="after-r" href="/download/windows">Скачать ещё раз</a></div></dialog>
+<script src="/site.js" defer></script>
+</body>
+</html>
