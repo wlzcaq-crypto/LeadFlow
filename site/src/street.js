@@ -203,7 +203,7 @@ function start() {
   let signs, sites;
   const letters = () => { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = c.height = 1024; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = '800 188px "Sofia Sans Extra Condensed",sans-serif'; if ('letterSpacing' in k) k.letterSpacing = '8px'; P.forEach((s, i) => { let f = 226; do k.font = `800 ${f -= 6}px "Sofia Sans Extra Condensed",sans-serif`; while (k.measureText(s.t).width * 0.47 > 440); k.setTransform(0.47, 0, 0, 1, 256 + i % 2 * 512, 138 + Math.floor(i / 2) * 256); k.fillText(s.t, 0, 0); }); if (signs) g.deleteTexture(signs); signs = tex(c); };
   letters(); document.fonts.load('800 188px "Sofia Sans Extra Condensed"', 'Пицца').then(() => { letters(); go(); });
-  const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(im, 0, 0, 1024, 960); sites = tex(c); go(); }; im.src = '/img/sites.webp';
+  const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = Math.min(2048, g.getParameter(g.MAX_TEXTURE_SIZE)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.width * 0.9375); sites = tex(c); go(); }; im.src = '/img/sites.webp';
 
   const UN = {}; let st = { lit: P.map(() => 0), cur: -1, t: 0, auto: !calm }, yaw = 0, vy = 0, el = 0, mx = 0, px = Math.min(2, devicePixelRatio || 1), W = 0, H = 0, raf = 0, last = 0, seen = true, ready = false, time = 0, drag = null, slow = 0, frozen = false, rest = 0, cam;
   const loc = (p, n) => { const k = (p === A ? 'a' : 'b') + n; return k in UN ? UN[k] : (UN[k] = g.getUniformLocation(p, n)); };

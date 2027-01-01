@@ -20,7 +20,7 @@
 <body>
 <header class="top glass">
   <a class="logo" href="/"><img src="/icon.svg" width="30" height="30" alt="">LeadFlow</a>
-  <nav aria-label="Разделы"><a href="#demos">Демо-сайты</a><a href="#how">Как работает</a><a href="#news">Что нового</a><a class="to-dl" href="#download">Скачать</a></nav>
+  <nav aria-label="Разделы"><a href="#how">Попробовать</a><a href="#demos">Демо-сайты</a><a href="#news">Что нового</a><a class="to-dl" href="#download">Скачать</a></nav>
 </header>
 <div class="hero">
   <div class="hero-in">
@@ -43,12 +43,26 @@
 </div>
 
 <main>
-<section class="app">
+<section class="how" id="how">
   <div class="wrap">
-    <h2 class="rv">Вся работа в одном окне</h2>
-    <p class="rv">Каждое заведение идёт по шагам: новое, отправлено, в диалоге, сделка. Видно, кому пора написать и кто уже смотрел свой сайт.</p>
-    <div class="app-v"><div class="win glass"><img src="/img/board.webp" width="1779" height="1299" loading="lazy" alt="Воронка LeadFlow: заведения по шагам от новых до отправленных"></div>
-      <div class="phone"><img src="/img/phone.webp" width="512" height="1030" loading="lazy" alt="Демо-сайт пиццерии на телефоне"></div></div>
+    <div class="sec-h rv"><h2>Попробуйте прямо здесь</h2><p>Это окно настоящей программы, только заведения в нём выдуманные. Откройте карточку, соберите заведению сайт, <span id="try">перетащите его в «Сделку»</span>.</p></div>
+    <div class="app-v"><div class="win glass" id="win"><iframe id="app" data-src="/app/" title="Живой пример программы LeadFlow"></iframe></div></div>
+    <ol class="path" id="path">
+      <li><button type="button"><i class="bars"></i><b>Найти</b><span>Город и ниша, дальше программа сама проходит по картам и оставляет тех, у кого сайта нет.</span></button></li>
+      <li><button type="button"><i class="bars"></i><b>Сделать сайт</b><span>Услуги, часы и отзывы берутся из карточки. Одна кнопка, и демо готово.</span></button></li>
+      <li><button type="button"><i class="bars"></i><b>Написать</b><span>Текст уже готов. Копируете и отправляете в WhatsApp, Telegram, ВК или MAX.</span></button></li>
+      <li><button type="button"><i class="bars"></i><b>Закрыть сделку</b><span>Договор, счёт и список материалов собираются из той же карточки.</span></button></li>
+    </ol>
+
+    <dl class="rest rv">
+      <div><dt>Публикация в один клик</dt><dd>Демо выкладывается на бесплатный Vercel и получает ссылку. Без ответа убирается само.</dd></div>
+      <div><dt>Тексты от нейросети</dt><dd>DeepSeek, ChatGPT, Claude, Gemini или ваш сервис. Без ключа работают шаблоны.</dd></div>
+      <div><dt>Telegram-бот</dt><dd>Демо, ответы клиентам и счёт с телефона, даже если компьютер выключен.</dd></div>
+      <div><dt>Проверка сайтов</dt><dd>Оценка от 0 до 100 и отчёт в PDF, который можно отправить владельцу.</dd></div>
+      <div><dt>Расширение для браузера</dt><dd>Оценивает заведения прямо на Яндекс Картах, подсказывает в WhatsApp Web и Telegram Web.</dd></div>
+      <div><dt>Данные у вас</dt><dd>База и ключи лежат на вашем компьютере. Копия базы делается каждый день, есть выгрузка в Excel.</dd></div>
+    </dl>
+    <p class="fine">В окне программы и в примерах выдуманные заведения, имена и телефоны.</p>
   </div>
 </section>
 
@@ -70,43 +84,7 @@
     <div class="stage" id="stage">
       <picture><source media="(max-width:760px)" srcset="/img/glamp-m.webp" width="640" height="1280"><img src="/img/glamp.webp" width="1600" height="1000" loading="lazy" alt="Демо-сайт: глэмпинг"></picture>
     </div>
-    <div class="stage-f glass"><a class="btn" id="live" href="/demos/glamp/" target="_blank" rel="noopener">Открыть сайт вживую</a><p id="tip">Домик у озера поворачивается вслед за мышью или пальцем</p></div>
-  </div>
-</section>
-
-<section class="how" id="how">
-  <div class="wrap">
-    <h2 class="rv">От карты до сделки</h2>
-    <article class="step">
-      <div class="step-t rv"><div class="st"><i class="bars" style="--n:3"></i>Новые</div>
-        <h3>Найти, кому нужен сайт</h3>
-        <p>Выбираете город и нишу. Программа сама проходит по картам в обычном браузере и откладывает тех, у кого сайта нет, есть только соцсети или сайт не открывается на телефоне. Сетевые точки пропускает.</p>
-        <p>В карточке видно, что заведение теряет без сайта. С цитатами из отзывов, если на это жаловались гости.</p></div>
-      <div class="shot glass tall tilt rv"><div><img src="/img/card.webp" width="840" height="1240" loading="lazy" alt="Карточка барбершопа: потенциал 95 из 100 и пять слабых мест"></div></div>
-    </article>
-    <article class="step rev">
-      <div class="step-t rv"><div class="st"><i class="bars" style="--n:6"></i>Отправлено</div>
-        <h3>Написать владельцу</h3>
-        <p>Текст уже готов: с названием заведения и поводом написать. Кнопка открывает нужный чат в WhatsApp, Telegram, ВКонтакте или MAX, сообщение вставлено.</p>
-        <p>Если владелец возразит, в программе есть ответы на 10 частых возражений.</p></div>
-      <div class="shot glass tall tilt rv"><div><img src="/img/message.webp" width="840" height="1240" loading="lazy" alt="Готовое сообщение владельцу автосервиса"></div></div>
-    </article>
-    <article class="step wide">
-      <div class="step-t rv"><div class="st"><i class="bars" style="--n:10"></i>Сделка</div>
-        <h3>Не потерять тех, кто ответил</h3>
-        <p>Экран «Сегодня» собирает в один список, кому ответить, кто несколько раз открывал демо и молчит и кому пора напомнить. Дальше цена, предоплата, счёт и договор из той же карточки.</p></div>
-      <div class="shot glass tilt rv"><div><img src="/img/today.webp" width="1760" height="1100" loading="lazy" alt="Экран «Сегодня»: кому ответить и кто смотрит демо"></div></div>
-    </article>
-
-    <dl class="rest rv">
-      <div><dt>Публикация в один клик</dt><dd>Демо выкладывается на бесплатный Vercel и получает ссылку. Без ответа убирается само.</dd></div>
-      <div><dt>Тексты от нейросети</dt><dd>DeepSeek, ChatGPT, Claude, Gemini или ваш сервис. Без ключа работают шаблоны.</dd></div>
-      <div><dt>Telegram-бот</dt><dd>Демо, ответы клиентам и счёт с телефона, даже если компьютер выключен.</dd></div>
-      <div><dt>Проверка сайтов</dt><dd>Оценка от 0 до 100 и отчёт в PDF, который можно отправить владельцу.</dd></div>
-      <div><dt>Расширение для браузера</dt><dd>Оценивает заведения прямо на Яндекс Картах, подсказывает в WhatsApp Web и Telegram Web.</dd></div>
-      <div><dt>Данные у вас</dt><dd>База и ключи лежат на вашем компьютере. Копия базы делается каждый день, есть выгрузка в Excel.</dd></div>
-    </dl>
-    <p class="fine">На снимках и в примерах выдуманные заведения, имена и телефоны.</p>
+    <div class="stage-f glass"><a class="btn" id="live" href="/demos/glamp/" target="_blank" rel="noopener">Открыть на весь экран</a><p id="tip">Домик у озера поворачивается вслед за мышью или пальцем</p></div>
   </div>
 </section>
 

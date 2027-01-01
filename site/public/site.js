@@ -15,6 +15,7 @@ if (os === 'phone') {
   main.href = '#download';
   delete main.dataset.os;
   more.textContent = 'Все файлы';
+  $('#try').textContent = 'поменяйте ему статус';
   meta.textContent = 'LeadFlow ставится на компьютер: Windows, Mac или Linux';
   main.addEventListener('click', async (e) => {
     e.preventDefault();
@@ -76,10 +77,29 @@ const TIPS = {
 };
 const sec = $('.demos'), stage = $('#stage'), live = $('#live'), pic = $('picture', stage), small = matchMedia('(max-width:760px)');
 let now = 'glamp';
+if (small.matches) live.textContent = 'Открыть сайт';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, thumb = $('.thumb');
 const slide = (b) => { thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = `translateX(${b.offsetLeft}px)`; b.parentNode.scrollTo({ left: b.offsetLeft - 60, behavior: calm ? 'auto' : 'smooth' }); };
 new ResizeObserver(() => { const b = $('.tabs [aria-pressed=true]'); thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = `translateX(${b.offsetLeft}px)`; }).observe($('.tabs'));
-const stop = () => { $('iframe', stage)?.remove(); live.textContent = 'Открыть сайт вживую'; live.hidden = false; };
+const stop = () => { $('iframe', stage)?.remove(); };
+// на компьютере сайт в разделе сразу живой: снимок виден, только пока он грузится. На телефоне открывается отдельной страницей, так его удобнее листать
+let near = false;
+function wake() {
+  if (!near || small.matches || $('iframe', stage)) return;
+  const f = Object.assign(document.createElement('iframe'), { src: `/demos/${now}/`, title: 'Демо-сайт вживую' });
+  f.addEventListener('load', () => { f.classList.add('on'); hush(f); });
+  stage.append(f);
+}
+// колесо листает страницу, пока внутрь встроенного сайта не нажали
+function hush(f) {
+  try {
+    const h = f.contentDocument.documentElement;
+    h.style.overflow = 'hidden';
+    f.contentWindow.addEventListener('pointerdown', () => { h.style.overflow = ''; }, true);
+    f.onpointerleave = () => { h.style.overflow = 'hidden'; };
+  } catch { /* не открылось */ }
+}
+new IntersectionObserver((e) => { near = e[e.length - 1].isIntersecting; if (near) wake(); else stop(); }, { rootMargin: '300px 0px' }).observe(stage);
 $$('.tabs button').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.k === now) return;
   now = b.dataset.k;
@@ -94,6 +114,7 @@ $$('.tabs button').forEach((b) => b.addEventListener('click', () => {
     $('source', pic).srcset = `/img/${k}-m.webp`;
     Object.assign($('img', pic), { src: `/img/${k}.webp`, alt: 'Демо-сайт: ' + b.textContent.toLowerCase() });
     if (!calm) $('img', pic).animate([{ clipPath: 'inset(0 0 100% 0)', transform: 'scale(1.06)' }, { clipPath: 'inset(0)', transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
+    setTimeout(() => k === now && wake(), calm ? 0 : 720);
   });
   slide(b);
   sec.style.setProperty('--bg', b.dataset.bg);
@@ -101,15 +122,6 @@ $$('.tabs button').forEach((b) => b.addEventListener('click', () => {
   live.href = `/demos/${now}/`;
   $('#tip').textContent = TIPS[now];
 }));
-// на компьютере сайт оживает прямо здесь, на телефоне открывается отдельной страницей: так его удобнее листать
-live.addEventListener('click', (e) => {
-  if (small.matches || $('iframe', stage) || e.ctrlKey || e.metaKey) return;
-  e.preventDefault();
-  const f = Object.assign(document.createElement('iframe'), { src: live.href, title: 'Демо-сайт вживую' });
-  f.addEventListener('load', () => f.classList.add('on'));
-  stage.append(f);
-  live.textContent = 'Открыть на весь экран';
-});
 pic.addEventListener('click', () => live.click());
 
 // ── улица: карточка рассказывает, что сейчас делает программа ──
@@ -121,11 +133,23 @@ $('.street').addEventListener('street', ({ detail: { k, phase } }) => {
   $('#f-a').href = `/demos/${k}/`;
 });
 
-// ── разделы проявляются один раз, снимки чуть наклоняются за мышью ──
+// ── разделы проявляются один раз ──
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
 $$('.rv').forEach((e) => io.observe(e));
-if (!calm && matchMedia('(hover:hover)').matches) $$('.tilt').forEach((t) => {
-  const box = t.firstElementChild;
-  t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(); box.style.transform = `rotateX(${((0.5 - (e.clientY - r.top) / r.height) * 5).toFixed(2)}deg) rotateY(${(((e.clientX - r.left) / r.width - 0.5) * 6).toFixed(2)}deg)`; });
-  t.addEventListener('pointerleave', () => { box.style.transform = ''; });
+
+// ── живое окно программы: сначала показывает путь само, после первого нажатия им управляет человек ──
+const app = $('#app'), path = $$('#path button'), TIME = [10, 11, 7, 9];
+let begun = false;
+const step = (i) => path.forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('now', k === i); b.style.setProperty('--t', TIME[k] + 's'); });
+const play = (i, on) => app.contentWindow?.lf?.play(i, on);
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { app.src = app.dataset.src; o.disconnect(); } }, { rootMargin: '900px 0px' }).observe(app);
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.source !== app.contentWindow) return;
+  const { lf, i } = e.data || {};
+  if (lf === 'step') step(i);
+  else if (lf === 'end') step(path.length);
+  else if (lf === 'stop') step(-1);
+  else if (lf === 'ready') new IntersectionObserver((x, o) => { if (x[0].isIntersecting && !begun) { o.disconnect(); begun = true; if (!calm) play(0, true); } }, { threshold: 0.55 }).observe(app);
 });
+path.forEach((b, i) => b.addEventListener('click', () => { begun = true; play(i, false); if (small.matches) $('#win').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }));
+$('#win').addEventListener('pointerleave', () => app.contentWindow?.lf?.sleep());
